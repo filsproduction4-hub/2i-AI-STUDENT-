@@ -3,7 +3,7 @@ import { Download, Monitor, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
-  variant?: 'header' | 'sidebar' | 'settings';
+  variant?: 'header' | 'hero' | 'sidebar' | 'settings';
 }
 
 export function PWAInstallButton({ variant = 'sidebar' }: PWAInstallButtonProps) {
@@ -35,12 +35,23 @@ export function PWAInstallButton({ variant = 'sidebar' }: PWAInstallButtonProps)
         <button
           type="button"
           onClick={handleClick}
-          aria-label="Installer 2i AI Student"
-          title="Installer 2i AI Student"
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#FFD700]/35 bg-[#0B2348]/80 px-2.5 text-xs font-semibold text-[#FFD700] transition-colors duration-150 hover:bg-[#FFD700]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] sm:px-3"
+          aria-label="Installer l’application 2i AI Student"
+          title="Installer l’application"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#FFD700]/45 bg-[#0B2348] px-2.5 text-[11px] font-semibold text-[#FFD700] transition-colors duration-150 hover:bg-[#FFD700]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700] sm:h-10 sm:px-3 sm:text-xs"
+        >
+          <Download className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+          <span className="whitespace-nowrap">Installer</span>
+        </button>
+      )}
+
+      {variant === 'hero' && (
+        <button
+          type="button"
+          onClick={handleClick}
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#FFD700]/45 bg-[#0B2348]/90 px-5 py-2.5 text-sm font-semibold text-[#FFD700] shadow-lg shadow-black/25 transition-colors hover:border-[#FFD700] hover:bg-[#102E5C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
         >
           <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="hidden whitespace-nowrap sm:inline">Installer</span>
+          <span>{buttonLabel}</span>
         </button>
       )}
 

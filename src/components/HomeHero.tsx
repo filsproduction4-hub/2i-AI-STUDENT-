@@ -1,5 +1,6 @@
 import { ArrowRight, LogIn } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import type { ChatQuotaStatus, TeacherUser } from '../types';
 
 interface HomeHeroProps {
@@ -57,6 +58,8 @@ export function HomeHero({
           )}
         </div>
       )}
+
+      <PWAInstallButton variant="hero" />
     </div>
   );
 }
