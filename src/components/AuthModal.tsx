@@ -1,7 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Lock, LogIn, UserPlus, X } from 'lucide-react';
-import { signInWithGooglePopup, syncFirebaseProfileToFirestore } from '../lib/firebase';
-import { learningClient } from '../services/learningClient';
+import { KeyRound, Lock, LogIn, UserPlus, X } from 'lucide-react';
+import {
+  buildClientUserFromFirebase,
+  mapFirebaseAuthError,
+  signInWithGooglePopup,
+  syncFirebaseProfileToFirestore,
+} from '../lib/firebase';
 import { teacherClient } from '../services/teacherClient';
 import type { TeacherUser } from '../types';
 
@@ -15,16 +19,18 @@ const inputCls =
   'min-h-[46px] w-full rounded-xl border border-white/[0.14] bg-[#061735] px-3.5 text-sm text-white placeholder:text-[#9FB3D1]/60 focus:border-[#FFD700] focus:outline-none';
 
 export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
+    setSuccessMsg(null);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -37,12 +43,18 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMsg(null);
     setBusy(true);
     try {
+      if (mode === 'reset') {
+        const res = await teacherClient.requestPasswordReset(email.trim());
+        setSuccessMsg(res.message);
+        return;
+      }
       const user =
         mode === 'login'
           ? await teacherClient.login(email.trim(), password)
-          : await learningClient.registerStudent(email.trim(), fullName.trim(), password);
+          : await teacherClient.registerStudent(email.trim(), fullName.trim(), password);
       setPassword('');
       onAuthenticated(user);
       onClose();
@@ -55,29 +67,27 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setSuccessMsg(null);
     setBusy(true);
     try {
       const googleAuth = await signInWithGooglePopup();
+      const fallbackUser = buildClientUserFromFirebase({
+        uid: googleAuth.uid,
+        email: googleAuth.email,
+        displayName: googleAuth.displayName,
+        emailVerified: googleAuth.emailVerified,
+        providerData: [{ providerId: 'google.com' }],
+      });
       const user = await teacherClient.loginWithFirebaseToken(
         googleAuth.idToken,
         googleAuth.displayName,
+        fallbackUser,
       );
       void syncFirebaseProfileToFirestore().catch(() => {});
       onAuthenticated(user);
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
-        setError('Connexion Google annulée.');
-      } else if (msg.includes('unauthorized-domain')) {
-        setError(
-          'Ce domaine n’est pas encore autorisé dans Firebase Authentication. Ajoute-le dans la console Firebase puis réessaie.',
-        );
-      } else if (msg.includes('popup-blocked')) {
-        setError('La fenêtre Google a été bloquée par le navigateur. Autorise les fenêtres pop-up et réessaie.');
-      } else {
-        setError(msg || 'Connexion Google impossible pour le moment.');
-      }
+      setError(mapFirebaseAuthError(err));
     } finally {
       setBusy(false);
     }
@@ -100,18 +110,26 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFD700]/15 text-[#FFD700]">
               {mode === 'login' ? (
                 <Lock className="h-5 w-5" aria-hidden="true" />
+              ) : mode === 'reset' ? (
+                <KeyRound className="h-5 w-5" aria-hidden="true" />
               ) : (
                 <UserPlus className="h-5 w-5" aria-hidden="true" />
               )}
             </div>
             <div>
               <h2 id="auth-modal-title" className="text-lg font-bold text-white">
-                {mode === 'login' ? 'Connexion' : 'Créer un compte étudiant'}
+                {mode === 'login'
+                  ? 'Connexion'
+                  : mode === 'reset'
+                    ? 'Mot de passe oublié'
+                    : 'Créer un compte étudiant'}
               </h2>
               <p className="text-xs text-[#9FB3D1]">
                 {mode === 'login'
                   ? 'Accède à ton espace personnel 2i AI Student.'
-                  : 'Enregistre tes révisions, exercices et résultats.'}
+                  : mode === 'reset'
+                    ? 'Reçois un lien sécurisé pour réinitialiser ton mot de passe.'
+                    : 'Enregistre tes révisions, exercices et résultats.'}
               </p>
             </div>
           </div>
@@ -131,6 +149,7 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
             onClick={() => {
               setMode('login');
               setError(null);
+              setSuccessMsg(null);
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors ${
               mode === 'login'
@@ -146,6 +165,7 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
             onClick={() => {
               setMode('register');
               setError(null);
+              setSuccessMsg(null);
             }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold transition-colors ${
               mode === 'register'
@@ -167,26 +187,39 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
           </div>
         )}
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleGoogleSignIn()}
-          className="mb-4 flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.16] bg-white/[0.06] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.11] disabled:opacity-60"
-        >
-          <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill="#EA4335"
-              d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"
-            />
-          </svg>
-          <span>Continuer avec Google</span>
-        </button>
+        {successMsg && (
+          <div
+            role="status"
+            className="mb-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200"
+          >
+            {successMsg}
+          </div>
+        )}
 
-        <div className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#9FB3D1]/70">
-          <div className="h-px flex-1 bg-white/[0.1]" />
-          <span>ou par e-mail</span>
-          <div className="h-px flex-1 bg-white/[0.1]" />
-        </div>
+        {mode !== 'reset' && (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleGoogleSignIn()}
+              className="mb-4 flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.16] bg-white/[0.06] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.11] disabled:opacity-60"
+            >
+              <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#EA4335"
+                  d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"
+                />
+              </svg>
+              <span>Continuer avec Google</span>
+            </button>
+
+            <div className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#9FB3D1]/70">
+              <div className="h-px flex-1 bg-white/[0.1]" />
+              <span>ou par e-mail</span>
+              <div className="h-px flex-1 bg-white/[0.1]" />
+            </div>
+          </>
+        )}
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           {mode === 'register' && (
@@ -223,22 +256,39 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
             />
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs text-[#C3D1E6]" htmlFor="auth-password">
-              Mot de passe {mode === 'register' ? '(8 caractères min.)' : ''}
-            </label>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={mode === 'register' ? 8 : 1}
-              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className={inputCls}
-            />
-          </div>
+          {mode !== 'reset' && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label className="block text-xs text-[#C3D1E6]" htmlFor="auth-password">
+                  Mot de passe {mode === 'register' ? '(8 caractères min.)' : ''}
+                </label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('reset');
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    className="text-[11px] font-medium text-[#FFD700] hover:underline"
+                  >
+                    Mot de passe oublié ?
+                  </button>
+                )}
+              </div>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={mode === 'register' ? 8 : 1}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className={inputCls}
+              />
+            </div>
+          )}
 
           <button
             type="submit"
@@ -249,8 +299,24 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
               ? 'Vérification...'
               : mode === 'login'
                 ? 'Se connecter'
-                : 'Créer mon compte étudiant'}
+                : mode === 'reset'
+                  ? 'Envoyer le lien de réinitialisation'
+                  : 'Créer mon compte étudiant'}
           </button>
+
+          {mode === 'reset' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError(null);
+                setSuccessMsg(null);
+              }}
+              className="w-full text-center text-xs font-medium text-[#9FB3D1] hover:text-white"
+            >
+              Retour à la connexion
+            </button>
+          )}
         </form>
 
         <p className="mt-4 text-[11px] leading-relaxed text-[#9FB3D1]/80">

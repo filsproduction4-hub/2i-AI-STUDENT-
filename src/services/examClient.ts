@@ -12,6 +12,7 @@ import type {
   TeacherExamRecord,
   TeacherExamSubmissionStats,
 } from '../types';
+import { apiUrl, formatHttpErrorMessage } from './apiConfig';
 import { getAuthToken, setAuthToken, TeacherApiError } from './teacherClient';
 
 async function examRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -25,7 +26,7 @@ async function examRequest<T>(path: string, options: RequestInit = {}): Promise<
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     cache: 'no-store',
     ...options,
     headers,
@@ -37,11 +38,11 @@ async function examRequest<T>(path: string, options: RequestInit = {}): Promise<
   };
 
   if (!response.ok) {
-    if (response.status === 401 && path !== '/api/auth/login') {
+    if (response.status === 401 && token && path !== '/api/auth/login') {
       setAuthToken(null);
     }
     throw new TeacherApiError(
-      payload.message || `Erreur serveur (HTTP ${response.status}).`,
+      formatHttpErrorMessage(response.status, payload.message),
       response.status,
       payload.code,
     );
@@ -257,7 +258,7 @@ export const examClient = {
   async downloadExport(examId: string, format: 'csv' | 'json'): Promise<void> {
     const token = getAuthToken();
     const res = await fetch(
-      `/api/teacher/exams/${encodeURIComponent(examId)}/export?format=${format}`,
+      apiUrl(`/api/teacher/exams/${encodeURIComponent(examId)}/export?format=${format}`),
       {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       },

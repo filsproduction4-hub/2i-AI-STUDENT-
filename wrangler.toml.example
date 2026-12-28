@@ -10,7 +10,10 @@ compatibility_date = "2026-01-01"
 
 [vars]
 GEMINI_MODEL = "gemini-helium"
+# Plusieurs origines autorisées séparées par des virgules :
 ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev"
+# URL publique du backend Express pour relayer /api/auth/*, /api/teacher/*, /api/admin/*, etc. :
+# BACKEND_API_URL = "https://api.ton-domaine.com"
 
 # Futur stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
 # [[d1_databases]]

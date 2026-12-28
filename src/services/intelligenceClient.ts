@@ -3,6 +3,7 @@ import type {
   PersonalProgressStep,
   StudentAcademicIntelligence,
 } from '../types';
+import { apiUrl, formatHttpErrorMessage } from './apiConfig';
 import { getAuthToken, setAuthToken, TeacherApiError } from './teacherClient';
 
 async function intelligenceRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -16,7 +17,7 @@ async function intelligenceRequest<T>(path: string, options: RequestInit = {}): 
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     cache: 'no-store',
     ...options,
     headers,
@@ -28,11 +29,11 @@ async function intelligenceRequest<T>(path: string, options: RequestInit = {}): 
   };
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && token) {
       setAuthToken(null);
     }
     throw new TeacherApiError(
-      payload.message || `Erreur serveur (HTTP ${response.status}).`,
+      formatHttpErrorMessage(response.status, payload.message),
       response.status,
       payload.code,
     );
@@ -70,7 +71,7 @@ export const intelligenceClient = {
   async downloadClassCollectiveReportCsv(classId: string, className = 'classe'): Promise<void> {
     const token = getAuthToken();
     const res = await fetch(
-      `/api/teacher/class/${encodeURIComponent(classId)}/collective-report?format=csv`,
+      apiUrl(`/api/teacher/class/${encodeURIComponent(classId)}/collective-report?format=csv`),
       {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       },

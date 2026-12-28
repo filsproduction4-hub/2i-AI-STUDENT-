@@ -11,8 +11,9 @@ import type {
   StudentRevisionRecord,
   TeacherUser,
 } from '../types';
+import { apiUrl, formatHttpErrorMessage } from './apiConfig';
 import { notifyAuthChanged } from './authSync';
-import { getAuthToken, setAuthToken, TeacherApiError } from './teacherClient';
+import { getAuthToken, setAuthToken, TeacherApiError, teacherClient } from './teacherClient';
 
 async function learnRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
@@ -25,7 +26,7 @@ async function learnRequest<T>(path: string, options: RequestInit = {}): Promise
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     cache: 'no-store',
     ...options,
     headers,
@@ -37,12 +38,12 @@ async function learnRequest<T>(path: string, options: RequestInit = {}): Promise
   };
 
   if (!response.ok) {
-    if (response.status === 401 && path !== '/api/auth/login') {
+    if (response.status === 401 && token && path !== '/api/auth/login') {
       setAuthToken(null);
       notifyAuthChanged(null);
     }
     throw new TeacherApiError(
-      payload.message || `Erreur serveur (HTTP ${response.status}).`,
+      formatHttpErrorMessage(response.status, payload.message),
       response.status,
       payload.code,
     );
@@ -62,36 +63,16 @@ export const learningClient = {
     }
   },
 
-  async login(email: string, password: string): Promise<TeacherUser> {
-    const res = await learnRequest<{ user: TeacherUser; token: string }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    setAuthToken(res.token);
-    notifyAuthChanged(res.user);
-    return res.user;
+  login(email: string, password: string): Promise<TeacherUser> {
+    return teacherClient.login(email, password);
   },
 
-  async registerStudent(email: string, fullName: string, password: string): Promise<TeacherUser> {
-    const res = await learnRequest<{ user: TeacherUser; token: string }>(
-      '/api/auth/register-student',
-      {
-        method: 'POST',
-        body: JSON.stringify({ email, fullName, password }),
-      },
-    );
-    setAuthToken(res.token);
-    notifyAuthChanged(res.user);
-    return res.user;
+  registerStudent(email: string, fullName: string, password: string): Promise<TeacherUser> {
+    return teacherClient.registerStudent(email, fullName, password);
   },
 
-  async logout(): Promise<void> {
-    try {
-      await learnRequest<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
-    } finally {
-      setAuthToken(null);
-      notifyAuthChanged(null);
-    }
+  logout(): Promise<void> {
+    return teacherClient.logout();
   },
 
   getCatalog(): Promise<LearningCatalogResponse> {

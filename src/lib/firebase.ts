@@ -1,9 +1,17 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
+  updateProfile,
+  type User as FirebaseUser,
 } from 'firebase/auth';
 import {
   collection,
@@ -16,14 +24,20 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   where,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
-import type { Conversation } from '../types';
+import type { Conversation, TeacherUser } from '../types';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+
+// Keep Firebase session across page refreshes securely in browser persistence
+void setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+const PRIMARY_ADMIN_EMAIL_UI = 'tanetyf@gmail.com';
 
 export enum OperationType {
   CREATE = 'create',
@@ -89,13 +103,58 @@ async function testConnection(): Promise<void> {
 
 void testConnection();
 
-export async function signInWithGooglePopup(): Promise<{
+export function mapFirebaseAuthError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+  const msg = err instanceof Error ? err.message : String(err);
+
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || msg.includes('invalid-credential')) {
+    return 'Adresse e-mail ou mot de passe incorrect.';
+  }
+  if (code === 'auth/email-already-in-use' || msg.includes('email-already-in-use')) {
+    return 'Un compte existe déjà avec cette adresse e-mail. Connecte-toi ou utilise « Mot de passe oublié ? ».';
+  }
+  if (code === 'auth/weak-password' || msg.includes('weak-password')) {
+    return 'Le mot de passe est trop faible (au moins 8 caractères recommandés).';
+  }
+  if (code === 'auth/invalid-email' || msg.includes('invalid-email')) {
+    return 'Adresse e-mail invalide.';
+  }
+  if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
+    return 'Ce mode de connexion n’est pas encore activé dans Firebase Authentication (Console Firebase → Authentication → Mode de connexion).';
+  }
+  if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+    return 'Ce domaine n’est pas encore autorisé dans Firebase Authentication. Ajoute-le dans la console Firebase puis réessaie.';
+  }
+  if (code === 'auth/too-many-requests' || msg.includes('too-many-requests')) {
+    return 'Trop de tentatives récentes. Patiente quelques minutes avant de réessayer.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || msg.includes('popup-closed-by-user')) {
+    return 'Connexion Google annulée.';
+  }
+  if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+    return 'La fenêtre Google a été bloquée par le navigateur. Autorise les fenêtres pop-up et réessaie.';
+  }
+  if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+    return 'Impossible de contacter le service d’authentification. Vérifie ta connexion Internet.';
+  }
+  if (code === 'auth/user-disabled' || msg.includes('user-disabled')) {
+    return 'Ce compte a été désactivé. Contacte l’administrateur.';
+  }
+  return msg || 'Authentification impossible pour le moment.';
+}
+
+export interface FirebaseAuthPayload {
   idToken: string;
   uid: string;
   email: string;
   displayName: string;
+  emailVerified: boolean;
+  provider: 'google' | 'local';
   photoURL: string | null;
-}> {
+}
+
+export async function signInWithGooglePopup(): Promise<FirebaseAuthPayload> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   const credential = await signInWithPopup(auth, provider);
@@ -109,7 +168,91 @@ export async function signInWithGooglePopup(): Promise<{
     uid: user.uid,
     email: user.email,
     displayName: user.displayName || user.email.split('@')[0] || 'Étudiant',
+    emailVerified: user.emailVerified,
+    provider: 'google',
     photoURL: user.photoURL,
+  };
+}
+
+export async function signInWithEmailPasswordFirebase(
+  email: string,
+  password: string,
+): Promise<FirebaseAuthPayload> {
+  const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const user = credential.user;
+  const idToken = await user.getIdToken(true);
+  return {
+    idToken,
+    uid: user.uid,
+    email: user.email || email.trim(),
+    displayName: user.displayName || (user.email || email).split('@')[0] || 'Étudiant',
+    emailVerified: user.emailVerified,
+    provider: 'local',
+    photoURL: user.photoURL,
+  };
+}
+
+export async function registerWithEmailPasswordFirebase(
+  email: string,
+  password: string,
+  fullName: string,
+): Promise<FirebaseAuthPayload> {
+  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const user = credential.user;
+  const cleanName = fullName.trim().slice(0, 120);
+  if (cleanName) {
+    await updateProfile(user, { displayName: cleanName }).catch(() => {});
+  }
+  const idToken = await user.getIdToken(true);
+  return {
+    idToken,
+    uid: user.uid,
+    email: user.email || email.trim(),
+    displayName: cleanName || user.displayName || email.split('@')[0] || 'Étudiant',
+    emailVerified: user.emailVerified,
+    provider: 'local',
+    photoURL: user.photoURL,
+  };
+}
+
+export async function sendPasswordResetFirebase(email: string): Promise<void> {
+  const clean = email.trim();
+  if (!clean) {
+    throw new Error('Saisis ton adresse e-mail avant de demander une réinitialisation.');
+  }
+  await sendPasswordResetEmail(auth, clean);
+}
+
+export function subscribeFirebaseAuthState(
+  callback: (user: FirebaseUser | null) => void,
+): () => void {
+  return onAuthStateChanged(auth, callback);
+}
+
+/**
+ * Safe client-side profile representation used ONLY when the Express API is
+ * unavailable (e.g., static Cloudflare Pages/Workers deployment without backend).
+ * Admin panel UI flag strictly requires BOTH exact email AND verified email;
+ * real authorization is always enforced by Firestore rules and/or backend API.
+ */
+export function buildClientUserFromFirebase(
+  fbUser: { uid: string; email: string | null; displayName: string | null; emailVerified: boolean; providerData?: Array<{ providerId?: string }> },
+): TeacherUser {
+  const email = (fbUser.email || '').trim().toLowerCase();
+  const isVerifiedAdmin = email === PRIMARY_ADMIN_EMAIL_UI && fbUser.emailVerified;
+  const isGoogle = Boolean(fbUser.providerData?.some((p) => p.providerId === 'google.com'));
+  const nowIso = new Date().toISOString();
+  return {
+    id: fbUser.uid,
+    email,
+    fullName: (fbUser.displayName || email.split('@')[0] || 'Étudiant').slice(0, 120),
+    role: isVerifiedAdmin ? 'admin_principal' : 'etudiant',
+    domainIds: [],
+    active: true,
+    authProvider: isGoogle ? 'google' : 'local',
+    canAccessAdminPanel: isVerifiedAdmin,
+    createdAt: nowIso,
+    updatedAt: nowIso,
   };
 }
 
@@ -139,7 +282,6 @@ export async function syncFirebaseProfileToFirestore(): Promise<void> {
       payload.photoUrl = user.photoURL;
     }
     await setDoc(doc(db, 'users', user.uid), payload, { merge: false }).catch(async () => {
-      // Document may already exist; update mutable non-privileged fields only
       const updatePayload: Record<string, unknown> = {
         fullName: payload.fullName,
         updatedAt: serverTimestamp(),
@@ -181,6 +323,15 @@ export async function saveConversationToFirestore(conv: Conversation): Promise<v
   }
 }
 
+function timestampToMs(val: unknown): number {
+  if (val instanceof Timestamp) return val.toMillis();
+  if (val && typeof val === 'object' && 'toMillis' in val && typeof (val as { toMillis: unknown }).toMillis === 'function') {
+    return Number((val as { toMillis: () => number }).toMillis());
+  }
+  if (typeof val === 'number' && Number.isFinite(val)) return val;
+  return Date.now();
+}
+
 export async function loadConversationsFromFirestore(): Promise<Conversation[]> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return [];
@@ -198,8 +349,8 @@ export async function loadConversationsFromFirestore(): Promise<Conversation[]> 
       return {
         id: String(data.id ?? d.id),
         title: String(data.title ?? 'Conversation'),
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
+        createdAt: timestampToMs(data.createdAt),
+        updatedAt: timestampToMs(data.updatedAt),
         messages: rawMsgs.map((m: Record<string, unknown>) => ({
           id: String(m.id ?? ''),
           role: m.role === 'user' ? 'user' : 'assistant',

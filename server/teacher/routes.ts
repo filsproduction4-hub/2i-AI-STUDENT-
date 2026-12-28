@@ -445,23 +445,39 @@ export function createTeacherRouter() {
     res.json({ user: req.user });
   });
 
-  // Google Sign-In via Firebase Auth (verifies cryptographic ID token; never trusts raw email)
+  // Firebase Auth login (Google + Email/Password): verifies cryptographic ID token
   router.post('/auth/firebase-login', async (req, res: Response) => {
     try {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const idToken = typeof body.idToken === 'string' ? body.idToken.trim() : '';
       if (!idToken) {
-        res.status(400).json({ message: 'Jeton Google manquant.' });
+        res.status(400).json({ message: 'Jeton d’authentification Firebase manquant.' });
         return;
       }
 
       const authAdmin = getFirebaseAuthAdmin();
       const decoded = await authAdmin.verifyIdToken(idToken);
       const email = decoded.email?.trim().toLowerCase() ?? '';
-      if (!email || !decoded.email_verified) {
+      const signInProvider = decoded.firebase?.sign_in_provider ?? '';
+      if (!email) {
+        res.status(403).json({
+          code: 'EMAIL_MISSING',
+          message: 'Ce compte ne fournit pas d’adresse e-mail valide.',
+        });
+        return;
+      }
+      // Require verified email for Google OAuth and ALWAYS require verified email before granting admin privileges
+      if (signInProvider === 'google.com' && !decoded.email_verified) {
         res.status(403).json({
           code: 'EMAIL_NOT_VERIFIED',
           message: 'Adresse e-mail Google non vérifiée.',
+        });
+        return;
+      }
+      if (!decoded.email_verified && email === 'tanetyf@gmail.com') {
+        res.status(403).json({
+          code: 'ADMIN_EMAIL_NOT_VERIFIED',
+          message: 'Vérifie d’abord l’adresse e-mail administrateur avant de te connecter via Firebase.',
         });
         return;
       }
@@ -488,16 +504,25 @@ export function createTeacherRouter() {
       if (err instanceof Error && err.message === 'FIREBASE_NOT_CONFIGURED') {
         res.status(503).json({
           code: 'FIREBASE_NOT_CONFIGURED',
-          message: 'L’authentification Google n’est pas encore configurée sur ce serveur.',
+          message: 'L’authentification Firebase n’est pas encore configurée sur ce serveur.',
         });
         return;
       }
       console.error('[2i-auth] firebase-login verify error:', err);
       res.status(401).json({
         code: 'INVALID_FIREBASE_TOKEN',
-        message: 'Jeton Google invalide ou expiré. Réessaie la connexion.',
+        message: 'Jeton Firebase invalide ou expiré. Réessaie la connexion.',
       });
     }
+  });
+
+  router.post('/auth/password-reset', (_req, res: Response) => {
+    // Non-enumerating safe response: password resets are sent directly by Firebase Auth
+    res.json({
+      ok: true,
+      message:
+        'Si un compte Firebase est associé à cette adresse e-mail, un lien de réinitialisation sera envoyé.',
+    });
   });
 
   // =========================================================================

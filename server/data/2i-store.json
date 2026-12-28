@@ -197,6 +197,24 @@
       "bio": "Administrateur principal de 2i AI Student",
       "createdAt": "2026-12-27T16:58:14.060Z",
       "updatedAt": "2026-12-27T16:58:14.060Z"
+    },
+    {
+      "id": "stu-1798449913257-6ae859",
+      "email": "diag-1798449913184@example.com",
+      "fullName": "Etudiant Test 405",
+      "role": "etudiant",
+      "passwordHash": "scrypt:257d67649edefb19ee2c927e886a5f66:53ba4a344da15bdf975738da65a517c25a7f78eeb661aab8e12385fa4ba957712f5938361097c56f9cba7061484a72ed9c179241781c74c287aa8fd8f21d6fcd",
+      "domainIds": [
+        "banque",
+        "finance",
+        "assurance",
+        "culture-generale",
+        "pilotage-sociale"
+      ],
+      "active": true,
+      "bio": "Compte étudiant 2i AI Student",
+      "createdAt": "2026-12-28T09:25:13.200Z",
+      "updatedAt": "2026-12-28T09:25:13.200Z"
     }
   ],
   "sessions": [
@@ -211,6 +229,12 @@
       "userId": "usr-1798390694120-c3f6bf",
       "createdAt": "2026-12-27T19:22:05.566Z",
       "expiresAt": "2026-12-28T19:22:05.566Z"
+    },
+    {
+      "tokenHash": "1984cc17f9a73c9fc5e389aa10d5272c1912a0f759ea79429550c253cc563900",
+      "userId": "stu-1798449913257-6ae859",
+      "createdAt": "2026-12-28T09:25:13.258Z",
+      "expiresAt": "2026-12-29T09:25:13.258Z"
     }
   ],
   "knowledgeItems": [
@@ -261,7 +285,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.343Z",
       "publishedAt": "2026-12-27T18:11:10.343Z",
-      "indexedAt": "2026-12-28T08:57:31.014Z"
+      "indexedAt": "2026-12-28T09:25:02.397Z"
     },
     {
       "id": "knw-1798395070334-0ec4da",
@@ -310,7 +334,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.336Z",
       "publishedAt": "2026-12-27T18:11:10.336Z",
-      "indexedAt": "2026-12-28T08:57:31.014Z"
+      "indexedAt": "2026-12-28T09:25:02.398Z"
     },
     {
       "id": "knw-1798395070327-98a428",
@@ -359,7 +383,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.330Z",
       "publishedAt": "2026-12-27T18:11:10.330Z",
-      "indexedAt": "2026-12-28T08:57:31.014Z"
+      "indexedAt": "2026-12-28T09:25:02.398Z"
     },
     {
       "id": "knw-1798395070318-41a75a",
@@ -408,7 +432,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.321Z",
       "publishedAt": "2026-12-27T18:11:10.321Z",
-      "indexedAt": "2026-12-28T08:57:31.015Z"
+      "indexedAt": "2026-12-28T09:25:02.398Z"
     },
     {
       "id": "knw-1798395070308-550b98",
@@ -457,7 +481,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.312Z",
       "publishedAt": "2026-12-27T18:11:10.312Z",
-      "indexedAt": "2026-12-28T08:57:31.015Z"
+      "indexedAt": "2026-12-28T09:25:02.398Z"
     },
     {
       "id": "knw-1798395070296-dd7c0b",
@@ -584,7 +608,7 @@
       "moderatorId": "usr-1798390694120-c3f6bf",
       "publishedAt": "2026-12-27T17:04:10.180Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.015Z"
+      "indexedAt": "2026-12-28T09:25:02.398Z"
     },
     {
       "id": "knw-bnk-001",
@@ -689,7 +713,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.015Z"
+      "indexedAt": "2026-12-28T09:25:02.399Z"
     },
     {
       "id": "knw-bnk-003",
@@ -798,7 +822,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.016Z"
+      "indexedAt": "2026-12-28T09:25:02.399Z"
     },
     {
       "id": "knw-bnk-002",
@@ -898,7 +922,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.016Z"
+      "indexedAt": "2026-12-28T09:25:02.399Z"
     },
     {
       "id": "knw-fin-001",
@@ -1001,7 +1025,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.016Z"
+      "indexedAt": "2026-12-28T09:25:02.400Z"
     },
     {
       "id": "knw-fin-002",
@@ -1097,7 +1121,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.017Z"
+      "indexedAt": "2026-12-28T09:25:02.400Z"
     },
     {
       "id": "knw-fin-003",
@@ -1196,7 +1220,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.017Z"
+      "indexedAt": "2026-12-28T09:25:02.400Z"
     },
     {
       "id": "knw-fin-004",
@@ -1312,7 +1336,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.017Z"
+      "indexedAt": "2026-12-28T09:25:02.401Z"
     },
     {
       "id": "knw-ass-001",
@@ -1422,7 +1446,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.018Z"
+      "indexedAt": "2026-12-28T09:25:02.401Z"
     },
     {
       "id": "knw-ass-002",
@@ -1512,7 +1536,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T08:57:31.018Z"
+      "indexedAt": "2026-12-28T09:25:02.401Z"
     },
     {
       "id": "knw-bnk-draft-001",
@@ -4450,6 +4474,29 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "log-1798449913393-15393d",
+      "createdAt": "2026-12-28T09:25:13.393Z",
+      "actorId": "stu-1798449913257-6ae859",
+      "actorName": "Etudiant Test 405",
+      "actorRole": "etudiant",
+      "action": "login",
+      "targetType": "auth",
+      "targetId": "stu-1798449913257-6ae859",
+      "targetLabel": "diag-1798449913184@example.com"
+    },
+    {
+      "id": "log-1798449913260-a6a7f2",
+      "createdAt": "2026-12-28T09:25:13.260Z",
+      "actorId": "stu-1798449913257-6ae859",
+      "actorName": "Etudiant Test 405",
+      "actorRole": "etudiant",
+      "action": "student_registered",
+      "targetType": "auth",
+      "targetId": "stu-1798449913257-6ae859",
+      "targetLabel": "diag-1798449913184@example.com",
+      "details": "Création d’un compte étudiant."
+    },
     {
       "id": "log-1798399540158-a6cc82",
       "createdAt": "2026-12-27T19:25:40.158Z",

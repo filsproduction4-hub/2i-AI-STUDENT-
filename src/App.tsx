@@ -17,10 +17,13 @@ import { AcademicIntelligenceView } from './components/analytics/AcademicIntelli
 import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import {
+  buildClientUserFromFirebase,
   deleteConversationFromFirestore,
   loadConversationsFromFirestore,
   saveConversationToFirestore,
   signOutFirebaseQuietly,
+  subscribeFirebaseAuthState,
+  syncFirebaseProfileToFirestore,
 } from './lib/firebase';
 import { aiProvider } from './services/aiClient';
 import {
@@ -101,9 +104,31 @@ export default function App() {
       teacherClient.getMe().then((res) => setCurrentUser(res.user)).catch(() => {});
     }
     knowledgeClient.fetchDomains().then((d) => setDomains(d.map((dom) => ({ id: dom.id, name: dom.name })))).catch(() => {});
-    return subscribeAuthChanged((nextUser) => {
+    const unsubscribeAuth = subscribeAuthChanged((nextUser) => {
       setCurrentUser(nextUser);
     });
+    const unsubscribeFirebase = subscribeFirebaseAuthState((fbUser) => {
+      if (!fbUser || getAuthToken()) return;
+      const fallbackUser = buildClientUserFromFirebase(fbUser);
+      void (async () => {
+        try {
+          const idToken = await fbUser.getIdToken();
+          const user = await teacherClient.loginWithFirebaseToken(
+            idToken,
+            fbUser.displayName || undefined,
+            fallbackUser,
+          );
+          setCurrentUser(user);
+          void syncFirebaseProfileToFirestore().catch(() => {});
+        } catch {
+          // Keep current session untouched if backend rejects stale/unverified token
+        }
+      })();
+    });
+    return () => {
+      unsubscribeAuth();
+      unsubscribeFirebase();
+    };
   }, []);
 
   // Refresh server-enforced quota whenever auth state changes

@@ -96,6 +96,30 @@ async function startServer(): Promise<void> {
   const app = express();
 
   app.disable('x-powered-by');
+  const allowedOriginEnv = process.env.ALLOWED_ORIGIN?.trim() || '';
+  const allowedOrigins = allowedOriginEnv
+    ? allowedOriginEnv.split(',').map((o) => o.trim()).filter(Boolean)
+    : [];
+  app.use((req: Request, res: Response, next) => {
+    const reqOrigin = req.headers.origin;
+    if (reqOrigin) {
+      if (allowedOrigins.length === 0 || allowedOrigins.includes('*')) {
+        res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      } else if (allowedOrigins.includes(reqOrigin)) {
+        res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+      }
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Max-Age', '86400');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   const jsonLimitMb = Math.max(16, Math.ceil(getDocumentMaxSizeMb() * 1.45) + 2);
   app.use(express.json({ limit: `${jsonLimitMb}mb` }));
 

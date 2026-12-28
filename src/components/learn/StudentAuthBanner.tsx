@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { LogIn, LogOut, ShieldCheck, UserPlus } from 'lucide-react';
 import {
+  buildClientUserFromFirebase,
+  mapFirebaseAuthError,
   signInWithGooglePopup,
-  signOutFirebaseQuietly,
   syncFirebaseProfileToFirestore,
 } from '../../lib/firebase';
-import { learningClient } from '../../services/learningClient';
 import { teacherClient } from '../../services/teacherClient';
 import type { TeacherUser } from '../../types';
 
@@ -29,24 +29,31 @@ export function StudentAuthBanner({
   onCloseForm,
 }: StudentAuthBannerProps) {
   const [showForm, setShowForm] = useState(forceOpenForm);
-  const [mode, setMode] = useState<'login' | 'register'>('register');
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('register');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const isFormVisible = forceOpenForm || showForm;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSuccessMsg(null);
     setSubmitting(true);
     try {
+      if (mode === 'reset') {
+        const res = await teacherClient.requestPasswordReset(email.trim());
+        setSuccessMsg(res.message);
+        return;
+      }
       const user =
         mode === 'register'
-          ? await learningClient.registerStudent(email.trim(), fullName.trim(), password)
-          : await learningClient.login(email.trim(), password);
+          ? await teacherClient.registerStudent(email.trim(), fullName.trim(), password)
+          : await teacherClient.login(email.trim(), password);
       onAuthChange(user);
       setShowForm(false);
       setPassword('');
@@ -60,26 +67,28 @@ export function StudentAuthBanner({
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setSuccessMsg(null);
     setSubmitting(true);
     try {
       const googleAuth = await signInWithGooglePopup();
+      const fallbackUser = buildClientUserFromFirebase({
+        uid: googleAuth.uid,
+        email: googleAuth.email,
+        displayName: googleAuth.displayName,
+        emailVerified: googleAuth.emailVerified,
+        providerData: [{ providerId: 'google.com' }],
+      });
       const user = await teacherClient.loginWithFirebaseToken(
         googleAuth.idToken,
         googleAuth.displayName,
+        fallbackUser,
       );
       void syncFirebaseProfileToFirestore().catch(() => {});
       onAuthChange(user);
       setShowForm(false);
       onCloseForm?.();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('popup-closed-by-user')) {
-        setError('Connexion Google annulée.');
-      } else if (msg.includes('unauthorized-domain')) {
-        setError('Domaine non autorisé dans Firebase Authentication.');
-      } else {
-        setError(msg || 'Connexion Google impossible.');
-      }
+      setError(mapFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -88,8 +97,7 @@ export function StudentAuthBanner({
   const handleLogout = async () => {
     setSubmitting(true);
     try {
-      await signOutFirebaseQuietly();
-      await learningClient.logout();
+      await teacherClient.logout();
       onAuthChange(null);
     } finally {
       setSubmitting(false);
@@ -169,6 +177,7 @@ export function StudentAuthBanner({
               onClick={() => {
                 setMode('register');
                 setError(null);
+                setSuccessMsg(null);
               }}
               className={`pb-1 font-semibold transition-colors ${
                 mode === 'register'
@@ -183,6 +192,7 @@ export function StudentAuthBanner({
               onClick={() => {
                 setMode('login');
                 setError(null);
+                setSuccessMsg(null);
               }}
               className={`pb-1 font-semibold transition-colors ${
                 mode === 'login'
@@ -192,6 +202,19 @@ export function StudentAuthBanner({
             >
               J&apos;ai déjà un compte
             </button>
+            {mode === 'login' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('reset');
+                  setError(null);
+                  setSuccessMsg(null);
+                }}
+                className="ml-auto pb-1 text-[11px] font-medium text-[#FFD700] hover:underline"
+              >
+                Mot de passe oublié ?
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -216,16 +239,18 @@ export function StudentAuthBanner({
               aria-label="Adresse e-mail"
               className="h-10 rounded-lg border border-white/[0.12] bg-[#061735] px-3 text-xs text-white placeholder:text-[#9FB3D1]/70 focus:border-[#FFD700]/60 focus:outline-none"
             />
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mot de passe (min. 8 car.)"
-              aria-label="Mot de passe"
-              className="h-10 rounded-lg border border-white/[0.12] bg-[#061735] px-3 text-xs text-white placeholder:text-[#9FB3D1]/70 focus:border-[#FFD700]/60 focus:outline-none"
-            />
+            {mode !== 'reset' && (
+              <input
+                type="password"
+                required
+                minLength={mode === 'register' ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'register' ? 'Mot de passe (min. 8 car.)' : 'Mot de passe'}
+                aria-label="Mot de passe"
+                className="h-10 rounded-lg border border-white/[0.12] bg-[#061735] px-3 text-xs text-white placeholder:text-[#9FB3D1]/70 focus:border-[#FFD700]/60 focus:outline-none"
+              />
+            )}
           </div>
 
           {error && (
@@ -234,40 +259,63 @@ export function StudentAuthBanner({
             </p>
           )}
 
+          {successMsg && (
+            <p className="text-xs font-medium text-emerald-300" role="status">
+              {successMsg}
+            </p>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleGoogleSignIn()}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.16] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] disabled:opacity-50"
-            >
-              <span>Continuer avec Google</span>
-            </button>
-            <div className="flex flex-wrap items-center gap-2">
-            {!forceOpenForm && (
+            {mode !== 'reset' ? (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleGoogleSignIn()}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/[0.16] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] disabled:opacity-50"
+              >
+                <span>Continuer avec Google</span>
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={() => {
-                  setShowForm(false);
+                  setMode('login');
                   setError(null);
-                  onCloseForm?.();
+                  setSuccessMsg(null);
                 }}
-                className="rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs text-[#C3D1E6] hover:text-white"
+                className="text-xs text-[#9FB3D1] hover:text-white"
               >
-                Plus tard
+                Retour à la connexion
               </button>
             )}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-[#FFD700] px-4 py-1.5 text-xs font-semibold text-[#061735] transition-colors hover:bg-[#FFE44D] disabled:opacity-50"
-            >
-              {submitting
-                ? 'Validation...'
-                : mode === 'register'
-                  ? 'Créer mon compte étudiant'
-                  : 'Se connecter'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {!forceOpenForm && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowForm(false);
+                    setError(null);
+                    setSuccessMsg(null);
+                    onCloseForm?.();
+                  }}
+                  className="rounded-lg border border-white/[0.12] px-3 py-1.5 text-xs text-[#C3D1E6] hover:text-white"
+                >
+                  Plus tard
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="rounded-lg bg-[#FFD700] px-4 py-1.5 text-xs font-semibold text-[#061735] transition-colors hover:bg-[#FFE44D] disabled:opacity-50"
+              >
+                {submitting
+                  ? 'Validation...'
+                  : mode === 'register'
+                    ? 'Créer mon compte étudiant'
+                    : mode === 'reset'
+                      ? 'Envoyer le lien'
+                      : 'Se connecter'}
+              </button>
             </div>
           </div>
         </form>

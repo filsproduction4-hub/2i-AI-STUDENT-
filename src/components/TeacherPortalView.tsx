@@ -69,6 +69,8 @@ export function TeacherPortalView({ onBackToChat }: TeacherPortalViewProps) {
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [resetMode, setResetMode] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
 
   const [activeTab, setActiveTab] = useState<TeacherTab>('dashboard');
@@ -144,8 +146,14 @@ export function TeacherPortalView({ onBackToChat }: TeacherPortalViewProps) {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setAuthNotice(null);
     setAuthBusy(true);
     try {
+      if (resetMode) {
+        const res = await teacherClient.requestPasswordReset(email);
+        setAuthNotice(res.message);
+        return;
+      }
       const logged = await teacherClient.login(email, password);
       setUser(logged);
       setPassword('');
@@ -223,6 +231,12 @@ export function TeacherPortalView({ onBackToChat }: TeacherPortalViewProps) {
               </div>
             )}
 
+            {authNotice && (
+              <div className="mb-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
+                {authNotice}
+              </div>
+            )}
+
             <form
               onSubmit={isBootstrap ? handleBootstrap : handleLogin}
               className="space-y-4"
@@ -254,20 +268,37 @@ export function TeacherPortalView({ onBackToChat }: TeacherPortalViewProps) {
                 />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs text-[#C3D1E6]">
-                  Mot de passe {isBootstrap ? '(8 caractères min.)' : ''}
-                </label>
-                <input
-                  type="password"
-                  required
-                  autoComplete={isBootstrap ? 'new-password' : 'current-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className={inputCls}
-                />
-              </div>
+              {(!resetMode || isBootstrap) && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <label className="block text-xs text-[#C3D1E6]">
+                      Mot de passe {isBootstrap ? '(8 caractères min.)' : ''}
+                    </label>
+                    {!isBootstrap && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetMode(true);
+                          setAuthError(null);
+                          setAuthNotice(null);
+                        }}
+                        className="text-[11px] font-medium text-[#FFD700] hover:underline"
+                      >
+                        Mot de passe oublié ?
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    autoComplete={isBootstrap ? 'new-password' : 'current-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className={inputCls}
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -278,8 +309,24 @@ export function TeacherPortalView({ onBackToChat }: TeacherPortalViewProps) {
                   ? 'Vérification...'
                   : isBootstrap
                     ? 'Créer l’administrateur principal'
-                    : 'Se connecter'}
+                    : resetMode
+                      ? 'Envoyer le lien de réinitialisation'
+                      : 'Se connecter'}
               </button>
+
+              {!isBootstrap && resetMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetMode(false);
+                    setAuthError(null);
+                    setAuthNotice(null);
+                  }}
+                  className="w-full text-center text-xs font-medium text-[#9FB3D1] hover:text-white"
+                >
+                  Retour à la connexion
+                </button>
+              )}
             </form>
 
             <p className="mt-5 text-[11px] leading-relaxed text-[#9FB3D1]/80">

@@ -23,6 +23,20 @@ import type {
   TeacherUser,
   TeacherVariableField,
 } from '../types';
+import {
+  buildClientUserFromFirebase,
+  mapFirebaseAuthError,
+  registerWithEmailPasswordFirebase,
+  sendPasswordResetFirebase,
+  signInWithEmailPasswordFirebase,
+  signOutFirebaseQuietly,
+  syncFirebaseProfileToFirestore,
+} from '../lib/firebase';
+import {
+  apiUrl,
+  formatHttpErrorMessage,
+  isStaticRouteUnavailableError,
+} from './apiConfig';
 import { notifyAuthChanged } from './authSync';
 import { notifyCatalogUpdated } from './domainSync';
 
@@ -66,7 +80,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.Authorization = `Bearer ${memoryToken}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     cache: 'no-store',
     ...options,
     headers,
@@ -78,12 +92,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   };
 
   if (!response.ok) {
-    if (response.status === 401 && path !== '/api/auth/login') {
+    if (response.status === 401 && memoryToken && path !== '/api/auth/login') {
       memoryToken = null;
       notifyAuthChanged(null);
     }
     throw new TeacherApiError(
-      payload.message || `Erreur serveur (HTTP ${response.status}).`,
+      formatHttpErrorMessage(response.status, payload.message),
       response.status,
       payload.code,
     );
@@ -110,34 +124,170 @@ export const teacherClient = {
     return res.user;
   },
 
-  async login(email: string, password: string) {
-    const res = await request<{ user: TeacherUser; token: string }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    setAuthToken(res.token);
-    notifyAuthChanged(res.user);
-    return res.user;
+  async login(email: string, password: string): Promise<TeacherUser> {
+    const cleanEmail = email.trim();
+    try {
+      const res = await request<{ user: TeacherUser; token: string }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: cleanEmail, password }),
+      });
+      setAuthToken(res.token);
+      notifyAuthChanged(res.user);
+      return res.user;
+    } catch (err) {
+      if (err instanceof TeacherApiError && isStaticRouteUnavailableError(err.status)) {
+        try {
+          const fb = await signInWithEmailPasswordFirebase(cleanEmail, password);
+          const fallbackUser = buildClientUserFromFirebase({
+            uid: fb.uid,
+            email: fb.email,
+            displayName: fb.displayName,
+            emailVerified: fb.emailVerified,
+            providerData: [{ providerId: 'password' }],
+          });
+          const user = await this.loginWithFirebaseToken(
+            fb.idToken,
+            fb.displayName,
+            fallbackUser,
+          );
+          void syncFirebaseProfileToFirestore().catch(() => {});
+          return user;
+        } catch (fbErr) {
+          if (fbErr instanceof TeacherApiError) throw fbErr;
+          throw new TeacherApiError(mapFirebaseAuthError(fbErr), 401, 'FIREBASE_AUTH_ERROR');
+        }
+      }
+      throw err;
+    }
   },
 
-  async loginWithFirebaseToken(idToken: string, displayName?: string) {
-    const res = await request<{ user: TeacherUser; token: string; isNewUser: boolean }>(
-      '/api/auth/firebase-login',
-      {
+  async registerStudent(email: string, fullName: string, password: string): Promise<TeacherUser> {
+    const cleanEmail = email.trim();
+    const cleanName = fullName.trim();
+    try {
+      const res = await request<{ user: TeacherUser; token: string }>(
+        '/api/auth/register-student',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email: cleanEmail, fullName: cleanName, password }),
+        },
+      );
+      setAuthToken(res.token);
+      notifyAuthChanged(res.user);
+      return res.user;
+    } catch (err) {
+      if (err instanceof TeacherApiError && isStaticRouteUnavailableError(err.status)) {
+        try {
+          const fb = await registerWithEmailPasswordFirebase(cleanEmail, password, cleanName);
+          const fallbackUser = buildClientUserFromFirebase({
+            uid: fb.uid,
+            email: fb.email,
+            displayName: fb.displayName,
+            emailVerified: fb.emailVerified,
+            providerData: [{ providerId: 'password' }],
+          });
+          const user = await this.loginWithFirebaseToken(
+            fb.idToken,
+            fb.displayName,
+            fallbackUser,
+          );
+          void syncFirebaseProfileToFirestore().catch(() => {});
+          return user;
+        } catch (fbErr) {
+          if (fbErr instanceof TeacherApiError) throw fbErr;
+          throw new TeacherApiError(mapFirebaseAuthError(fbErr), 400, 'FIREBASE_REGISTER_ERROR');
+        }
+      }
+      throw err;
+    }
+  },
+
+  async requestPasswordReset(email: string): Promise<{ ok: boolean; message: string }> {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new TeacherApiError('Saisis une adresse e-mail valide.', 400, 'INVALID_EMAIL');
+    }
+    const safeConfirmation =
+      'Si un compte existe pour cette adresse e-mail, un lien de réinitialisation vient d’être envoyé.';
+    let firebaseSent = false;
+    try {
+      await sendPasswordResetFirebase(cleanEmail);
+      firebaseSent = true;
+    } catch (fbErr) {
+      const code =
+        fbErr && typeof fbErr === 'object' && 'code' in fbErr
+          ? String((fbErr as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/user-not-found') {
+        firebaseSent = true;
+      } else if (code === 'auth/operation-not-allowed') {
+        throw new TeacherApiError(mapFirebaseAuthError(fbErr), 501, 'EMAIL_PROVIDER_DISABLED');
+      } else if (code === 'auth/too-many-requests' || code === 'auth/network-request-failed' || code === 'auth/unauthorized-domain') {
+        throw new TeacherApiError(mapFirebaseAuthError(fbErr), 400, code);
+      }
+    }
+
+    try {
+      const res = await request<{ ok: boolean; message?: string }>('/api/auth/password-reset', {
         method: 'POST',
-        body: JSON.stringify({ idToken, displayName }),
-      },
-    );
-    setAuthToken(res.token);
-    notifyAuthChanged(res.user);
-    return res.user;
+        body: JSON.stringify({ email: cleanEmail }),
+      });
+      return {
+        ok: true,
+        message: firebaseSent ? safeConfirmation : res.message || safeConfirmation,
+      };
+    } catch (err) {
+      if (firebaseSent) {
+        return { ok: true, message: safeConfirmation };
+      }
+      if (err instanceof TeacherApiError && isStaticRouteUnavailableError(err.status)) {
+        return { ok: true, message: safeConfirmation };
+      }
+      throw err;
+    }
+  },
+
+  async loginWithFirebaseToken(
+    idToken: string,
+    displayName?: string,
+    fallbackUser?: TeacherUser,
+  ): Promise<TeacherUser> {
+    try {
+      const res = await request<{ user: TeacherUser; token: string; isNewUser: boolean }>(
+        '/api/auth/firebase-login',
+        {
+          method: 'POST',
+          body: JSON.stringify({ idToken, displayName }),
+        },
+      );
+      setAuthToken(res.token);
+      notifyAuthChanged(res.user);
+      return res.user;
+    } catch (err) {
+      if (
+        fallbackUser &&
+        err instanceof TeacherApiError &&
+        isStaticRouteUnavailableError(err.status)
+      ) {
+        memoryToken = null;
+        notifyAuthChanged(fallbackUser);
+        return fallbackUser;
+      }
+      throw err;
+    }
   },
 
   async logout() {
+    const hadToken = memoryToken !== null;
+    await signOutFirebaseQuietly();
     try {
-      await request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+      if (hadToken) {
+        await request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+      }
+    } catch {
+      // Always clear local session even if backend endpoint is unreachable
     } finally {
-      setAuthToken(null);
+      memoryToken = null;
       notifyAuthChanged(null);
     }
   },
@@ -336,12 +486,16 @@ export const teacherClient = {
   async downloadDocument(docId: string, fallbackName: string): Promise<void> {
     const headers: Record<string, string> = {};
     if (memoryToken) headers.Authorization = `Bearer ${memoryToken}`;
-    const res = await fetch(`/api/teacher/documents/${encodeURIComponent(docId)}/download`, {
-      headers,
-    });
+    const res = await fetch(
+      apiUrl(`/api/teacher/documents/${encodeURIComponent(docId)}/download`),
+      { headers },
+    );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { message?: string };
-      throw new TeacherApiError(err.message || 'Téléchargement impossible.', res.status);
+      throw new TeacherApiError(
+        formatHttpErrorMessage(res.status, err.message),
+        res.status,
+      );
     }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);

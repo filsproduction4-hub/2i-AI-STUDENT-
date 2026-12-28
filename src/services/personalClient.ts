@@ -7,6 +7,7 @@ import type {
   StudentCalendarEventRecord,
   StudentTaskRecord,
 } from '../types';
+import { apiUrl, formatHttpErrorMessage } from './apiConfig';
 import { getAuthToken, setAuthToken, TeacherApiError } from './teacherClient';
 
 async function personalRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -20,7 +21,7 @@ async function personalRequest<T>(path: string, options: RequestInit = {}): Prom
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     cache: 'no-store',
     ...options,
     headers,
@@ -32,11 +33,11 @@ async function personalRequest<T>(path: string, options: RequestInit = {}): Prom
   };
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && token) {
       setAuthToken(null);
     }
     throw new TeacherApiError(
-      payload.message || `Erreur serveur (HTTP ${response.status}).`,
+      formatHttpErrorMessage(response.status, payload.message),
       response.status,
       payload.code,
     );
