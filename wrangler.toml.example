@@ -1,0 +1,29 @@
+# Exemple de configuration pour un futur déploiement sur Cloudflare Workers
+# ÉTAT ACTUEL : NON CONNECTÉ — fichier de préparation pour la migration ultérieure.
+#
+# Copie ce fichier vers wrangler.toml puis configure la clé secrète avec :
+#   npx wrangler secret put GEMINI_API_KEY
+
+name = "2i-ai-student-api"
+main = "workers/chat-worker.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+GEMINI_MODEL = "gemini-helium"
+ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev"
+
+# Futur stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
+# [[d1_databases]]
+# binding = "DB_2I_KNOWLEDGE"
+# database_name = "2i-knowledge-db"
+# database_id = "<A_RENSEIGNER>"
+
+# Futur stockage documentaire : Cloudflare R2 (PDF, supports de cours)
+# [[r2_buckets]]
+# binding = "R2_2I_DOCS"
+# bucket_name = "2i-course-documents"
+
+# Futur index vectoriel : Cloudflare Vectorize (recherche sémantique par embeddings)
+# [[vectorize]]
+# binding = "VECTORIZE_2I"
+# index_name = "2i-knowledge-index"
