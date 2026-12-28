@@ -1,4 +1,5 @@
 import type { AiProvider, AiStreamEvent, ChatQuotaStatus, SendMessageParams } from '../types';
+import { getCurrentFirebaseIdToken } from '../lib/firebase';
 import { getAuthToken } from './teacherClient';
 
 /**
@@ -65,10 +66,15 @@ function parseSseBlock(block: string): AiStreamEvent | null {
       return { type: 'done' };
     }
     if (parsed.type === 'error' && typeof parsed.message === 'string') {
+      const quota =
+        parsed.quota && typeof parsed.quota === 'object'
+          ? (parsed.quota as ChatQuotaStatus)
+          : undefined;
       return {
         type: 'error',
         code: typeof parsed.code === 'string' ? parsed.code : undefined,
         message: parsed.message,
+        quota,
       };
     }
 
@@ -117,7 +123,7 @@ class GeminiBackendProvider implements AiProvider {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
       };
-      const authToken = getAuthToken();
+      const authToken = getAuthToken() || (await getCurrentFirebaseIdToken());
       if (authToken) {
         headers.Authorization = `Bearer ${authToken}`;
       }
@@ -168,17 +174,25 @@ class GeminiBackendProvider implements AiProvider {
       let message = 'Une erreur serveur est survenue. Réessaie dans un instant.';
       let code = `HTTP_${response.status}`;
       let quota: ChatQuotaStatus | undefined;
-      try {
-        const errorJson = (await response.json()) as {
-          code?: string;
-          message?: string;
-          quota?: ChatQuotaStatus;
-        };
-        if (errorJson.message) message = errorJson.message;
-        if (errorJson.code) code = errorJson.code;
-        if (errorJson.quota) quota = errorJson.quota;
-      } catch {
-        // Keep fallback French message
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        try {
+          const errorJson = (await response.json()) as {
+            code?: string;
+            message?: string;
+            quota?: ChatQuotaStatus;
+          };
+          if (errorJson.message) message = errorJson.message;
+          if (errorJson.code) code = errorJson.code;
+          if (errorJson.quota) quota = errorJson.quota;
+        } catch {
+          // Keep fallback French message
+        }
+      } else if (response.status === 405 || response.status === 501) {
+        message =
+          'Le point de terminaison /api/chat ne répond pas en mode API (HTTP ' +
+          response.status +
+          '). Vérifie le déploiement du Worker Cloudflare.';
       }
       console.error('[2i-client] Erreur HTTP', response.status, code, message);
       onEvent({ type: 'error', code, message, quota });

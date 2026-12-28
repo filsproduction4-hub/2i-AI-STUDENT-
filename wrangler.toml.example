@@ -9,13 +9,18 @@ main = "workers/chat-worker.ts"
 compatibility_date = "2026-01-01"
 
 [vars]
-GEMINI_MODEL = "gemini-helium"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 # Plusieurs origines autorisées séparées par des virgules :
 ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev"
-# URL publique du backend Express pour relayer /api/auth/*, /api/teacher/*, /api/admin/*, etc. :
+# URL publique du backend Express (optionnelle : si non définie, le Worker exécute le moteur pédagogique + Gemini directement) :
 # BACKEND_API_URL = "https://api.ton-domaine.com"
 
-# Futur stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
+# Stockage persistant recommandé pour le quota invité (20 questions / jour) sur Cloudflare Workers :
+# [[kv_namespaces]]
+# binding = "QUOTA_KV"
+# id = "<A_RENSEIGNER>"
+
+# Stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
 # [[d1_databases]]
 # binding = "DB_2I_KNOWLEDGE"
 # database_name = "2i-knowledge-db"

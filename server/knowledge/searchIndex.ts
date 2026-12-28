@@ -131,7 +131,7 @@ function buildSearchableTextBlob(item: KnowledgeItem): {
  * - Zero server restart required.
  * - Invalidates query cache counter on every mutation.
  */
-class CentralSearchIndex {
+export class CentralSearchIndex {
   private readonly entries = new Map<string, IndexedKnowledgeEntry>();
   private readonly errors = new Map<string, SearchIndexError>();
   private lastSyncAt: string | null = null;

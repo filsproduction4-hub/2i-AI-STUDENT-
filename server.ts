@@ -25,7 +25,7 @@ import { createPersonalRouter } from './server/student/personalRoutes.ts';
 import { createIntelligenceRouter } from './server/analytics/intelligenceRoutes.ts';
 import { extractBearerToken, hashSessionToken } from './server/teacher/auth.ts';
 import { getDocumentMaxSizeMb } from './server/teacher/documentVault.ts';
-import { createTeacherRouter } from './server/teacher/routes.ts';
+import { createTeacherRouter, verifyFirebaseBearerToken } from './server/teacher/routes.ts';
 import { GUEST_DAILY_QUESTION_LIMIT, getUtcDateKey, teacherStore } from './server/teacher/store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -86,10 +86,20 @@ function getGuestQuotaKey(req: Request): string {
   return `ip_${crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32)}`;
 }
 
-function resolveOptionalAuthUser(req: Request) {
+async function resolveOptionalAuthUser(
+  req: Request,
+): Promise<{ id: string; active: boolean } | null> {
   const token = extractBearerToken(req);
   if (!token) return null;
-  return teacherStore.resolveUserByTokenHash(hashSessionToken(token));
+  const sessionUser = teacherStore.resolveUserByTokenHash(hashSessionToken(token));
+  if (sessionUser) {
+    return { id: sessionUser.id, active: sessionUser.active };
+  }
+  const fbUser = await verifyFirebaseBearerToken(token);
+  if (fbUser && fbUser.active) {
+    return { id: fbUser.uid, active: true };
+  }
+  return null;
 }
 
 async function startServer(): Promise<void> {
@@ -303,15 +313,23 @@ async function startServer(): Promise<void> {
         citations: result.citations,
         missingAspects: result.missingAspects,
       });
-    } catch {
+    } catch (err) {
+      teacherStore.addTechnicalErrorLog({
+        errorType: 'KNOWLEDGE_SEARCH_ERROR',
+        endpoint: '/api/knowledge/search',
+        httpStatus: 500,
+        step: 'knowledge_retrieval',
+        message: err instanceof Error ? err.message : String(err),
+        actorType: 'system',
+      });
       res.status(500).json({ message: 'Erreur lors de la recherche de connaissances.' });
     }
   });
 
   // Public endpoint: check current user/guest daily question quota (server-enforced)
-  app.get('/api/chat/quota', (req: Request, res: Response) => {
+  app.get('/api/chat/quota', async (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
-    const user = resolveOptionalAuthUser(req);
+    const user = await resolveOptionalAuthUser(req);
     if (user && user.active) {
       res.json({
         authenticated: true,
@@ -383,10 +401,11 @@ async function startServer(): Promise<void> {
       .map((h) => ({ role: h.role, content: h.content.slice(0, MAX_MESSAGE_CHARS) }));
 
     // Enforce daily guest quota strictly server-side BEFORE calling Gemini
-    const authUser = resolveOptionalAuthUser(req);
+    const authUser = await resolveOptionalAuthUser(req);
+    const guestKey = !authUser || !authUser.active ? getGuestQuotaKey(req) : null;
     let guestQuotaEvent: Record<string, unknown> | null = null;
-    if (!authUser || !authUser.active) {
-      const consumption = teacherStore.consumeGuestQuestion(getGuestQuotaKey(req));
+    if (guestKey) {
+      const consumption = teacherStore.consumeGuestQuestion(guestKey);
       if (!consumption.allowed) {
         res.status(429).json({
           code: 'DAILY_LIMIT_REACHED',
@@ -459,11 +478,15 @@ async function startServer(): Promise<void> {
       }, 35_000);
     });
 
+    let answerDelivered = false;
     try {
       await Promise.race([
         streamPedagogicalReply(
           payload,
           (event) => {
+            if (event.type === 'delta' && event.text && event.text.trim().length > 0) {
+              answerDelivered = true;
+            }
             writeSse(event);
           },
           abortController.signal,
@@ -475,15 +498,36 @@ async function startServer(): Promise<void> {
       }
     } catch (error) {
       const mapped = mapGeminiError(error);
+      let restoredQuota: Record<string, unknown> | undefined;
+      if (guestKey && !answerDelivered) {
+        const refunded = teacherStore.refundGuestQuestion(guestKey);
+        restoredQuota = {
+          authenticated: false,
+          unlimited: false,
+          ...refunded,
+        };
+      }
+      teacherStore.addTechnicalErrorLog({
+        errorType: mapped.code,
+        endpoint: '/api/chat',
+        httpStatus: mapped.status,
+        step: mapped.step,
+        message: error instanceof Error ? error.message : String(error),
+        actorType: guestKey ? 'guest' : 'authenticated',
+      });
       console.error('[2i-api/chat] error', {
         code: mapped.code,
         status: mapped.status,
-        detail: error instanceof Error ? error.message : String(error),
+        step: mapped.step,
+        quotaRefunded: Boolean(restoredQuota),
       });
       writeSse({
         type: 'error',
         code: mapped.code,
+        step: mapped.step,
+        httpStatus: mapped.status,
         message: mapped.message,
+        ...(restoredQuota ? { quota: restoredQuota } : {}),
       });
       if (!res.writableEnded && !res.destroyed) {
         res.end();

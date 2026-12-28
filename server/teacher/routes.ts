@@ -74,6 +74,39 @@ function getFirebaseAuthAdmin() {
   return getAuth(app);
 }
 
+export async function verifyFirebaseBearerToken(idToken: string): Promise<{
+  uid: string;
+  email: string;
+  fullName: string;
+  active: boolean;
+} | null> {
+  if (!idToken || idToken.split('.').length !== 3) return null;
+  try {
+    const decoded = await getFirebaseAuthAdmin().verifyIdToken(idToken);
+    const email = (decoded.email ?? '').trim().toLowerCase();
+    if (!email) return null;
+    const signInProvider = decoded.firebase?.sign_in_provider;
+    if (signInProvider === 'google.com' && !decoded.email_verified) return null;
+    const fullName =
+      (typeof decoded.name === 'string' && decoded.name.trim()) ||
+      email.split('@')[0] ||
+      'Étudiant';
+    const existing = teacherStore.findOrCreateFirebaseUser({
+      email,
+      fullName,
+      uid: decoded.uid,
+    });
+    return {
+      uid: existing.user.id,
+      email: existing.user.email,
+      fullName: existing.user.fullName,
+      active: existing.user.active,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function sanitizeStoredConversations(raw: unknown): StoredConversation[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -2321,6 +2354,17 @@ export function createTeacherRouter() {
       const rawLimit = Number(req.query.limit);
       const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 300) : 150;
       res.json({ logs: teacherStore.listAuditLogs(limit) });
+    },
+  );
+
+  router.get(
+    '/admin/error-logs',
+    requireAuth,
+    requireAdmin,
+    (req: AuthenticatedRequest, res: Response) => {
+      const rawLimit = Number(req.query.limit);
+      const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 200) : 100;
+      res.json({ logs: teacherStore.listTechnicalErrorLogs(limit) });
     },
   );
 

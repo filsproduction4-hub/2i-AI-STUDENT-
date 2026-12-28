@@ -312,7 +312,11 @@ export function InputBar({
         )}
 
         {/* Subtle daily quota indicator for guests only */}
-        {quota && !quota.authenticated && !isQuotaBlocked && quota.remaining !== null && quota.limit !== null && (
+        {quota &&
+          !quota.authenticated &&
+          !isQuotaBlocked &&
+          typeof quota.remaining === 'number' &&
+          typeof quota.limit === 'number' && (
           <div className="mb-1.5 flex items-center justify-between px-2 text-[11px] text-[#9FB3D1]">
             <span className="tabular-nums">
               {quota.remaining} / {quota.limit} {quota.remaining <= 1 ? 'question restante' : 'questions restantes'} aujourd’hui

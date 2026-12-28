@@ -298,6 +298,17 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export interface TechnicalErrorLogRecord {
+  id: string;
+  timestamp: string;
+  errorType: string;
+  endpoint: string;
+  httpStatus: number;
+  step: string;
+  message: string;
+  actorType?: 'guest' | 'authenticated' | 'system';
+}
+
 // --- Step 5: Student Learning, Revision, Exercises, Quiz & History ---
 export type LearningExerciseType =
   | 'qcm'
@@ -726,6 +737,7 @@ export interface TeacherStoreData {
   studentTasks?: StudentTaskRecord[];
   guestUsage?: Record<string, GuestUsageRecord>;
   savedConversations?: Record<string, StoredConversation[]>;
+  errorLogs?: TechnicalErrorLogRecord[];
 }
 
 // --- Step 9: Personal Workspace Types ---

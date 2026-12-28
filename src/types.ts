@@ -613,6 +613,17 @@ export interface AuditLogRecord {
   createdAt: string;
 }
 
+export interface TechnicalErrorLogRecord {
+  id: string;
+  timestamp: string;
+  errorType: string;
+  endpoint: string;
+  httpStatus: number;
+  step: string;
+  message: string;
+  actorType?: 'guest' | 'authenticated' | 'system';
+}
+
 export interface KnowledgeDraftPrefill {
   title?: string;
   domainId?: string;

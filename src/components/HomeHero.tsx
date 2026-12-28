@@ -41,7 +41,7 @@ export function HomeHero({
           </div>
           {quota && !quota.authenticated && (
             <p className="text-center text-xs text-[#9FB3D1]">
-              {quota.remaining !== null && quota.limit !== null
+              {typeof quota.remaining === 'number' && typeof quota.limit === 'number'
                 ? `${quota.remaining} / ${quota.limit} questions gratuites restantes aujourd’hui · Inscription facultative`
                 : '20 questions gratuites par jour · Inscription facultative'}
             </p>

@@ -22,9 +22,11 @@ import type {
   TeacherRole,
   TeacherUser,
   TeacherVariableField,
+  TechnicalErrorLogRecord,
 } from '../types';
 import {
   buildClientUserFromFirebase,
+  getCurrentFirebaseIdToken,
   mapFirebaseAuthError,
   registerWithEmailPasswordFirebase,
   sendPasswordResetFirebase,
@@ -78,6 +80,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (memoryToken) {
     headers.Authorization = `Bearer ${memoryToken}`;
+  } else if (!headers.Authorization) {
+    const fbToken = await getCurrentFirebaseIdToken();
+    if (fbToken) {
+      headers.Authorization = `Bearer ${fbToken}`;
+    }
   }
 
   const response = await fetch(apiUrl(path), {
@@ -85,6 +92,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     ...options,
     headers,
   });
+
+  const contentType = response.headers.get('content-type') || '';
+  if (response.ok && !contentType.includes('application/json')) {
+    throw new TeacherApiError(
+      'Réponse serveur invalide (route API non JSON). Vérifie la configuration Cloudflare Workers.',
+      502,
+      'NON_JSON_RESPONSE',
+    );
+  }
 
   const payload = (await response.json().catch(() => ({}))) as {
     message?: string;
@@ -296,8 +312,34 @@ export const teacherClient = {
     return request<{ user: TeacherUser }>('/api/auth/me');
   },
 
-  getChatQuota() {
-    return request<ChatQuotaStatus>('/api/chat/quota');
+  async getChatQuota(): Promise<ChatQuotaStatus> {
+    const data = await request<Partial<ChatQuotaStatus>>('/api/chat/quota');
+    const authenticated = Boolean(data.authenticated);
+    const unlimited = Boolean(data.unlimited);
+    const limit = typeof data.limit === 'number' ? data.limit : null;
+    const used = typeof data.used === 'number' ? data.used : 0;
+    const remaining =
+      typeof data.remaining === 'number'
+        ? data.remaining
+        : !authenticated && limit !== null
+          ? Math.max(0, limit - used)
+          : null;
+    if (!authenticated && (limit === null || remaining === null)) {
+      throw new TeacherApiError(
+        'Format de quota invalide renvoyé par le serveur.',
+        502,
+        'INVALID_QUOTA_PAYLOAD',
+      );
+    }
+    return {
+      authenticated,
+      unlimited,
+      limit,
+      used,
+      remaining,
+      resetDate: typeof data.resetDate === 'string' ? data.resetDate : '',
+      blocked: Boolean(data.blocked),
+    };
   },
 
   getUserConversations() {
@@ -783,6 +825,10 @@ export const teacherClient = {
 
   getAuditLogs(limit = 150) {
     return request<{ logs: AuditLogRecord[] }>(`/api/admin/audit-logs?limit=${limit}`);
+  },
+
+  getErrorLogs(limit = 100) {
+    return request<{ logs: TechnicalErrorLogRecord[] }>(`/api/admin/error-logs?limit=${limit}`);
   },
 
   getBrainStatus() {

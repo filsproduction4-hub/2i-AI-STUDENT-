@@ -7,7 +7,11 @@ import {
   Search,
 } from 'lucide-react';
 import { teacherClient } from '../../services/teacherClient';
-import type { BrainDiagnosticsStatus, BrainSearchTestResult } from '../../types';
+import type {
+  BrainDiagnosticsStatus,
+  BrainSearchTestResult,
+  TechnicalErrorLogRecord,
+} from '../../types';
 
 interface BrainDiagnosticsViewProps {
   onNotice: (msg: string) => void;
@@ -30,13 +34,18 @@ export function BrainDiagnosticsView({ onNotice }: BrainDiagnosticsViewProps) {
   const [testQuery, setTestQuery] = useState('');
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<BrainSearchTestResult | null>(null);
+  const [errorLogs, setErrorLogs] = useState<TechnicalErrorLogRecord[]>([]);
 
   const load = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await teacherClient.getBrainStatus();
+      const [data, logsRes] = await Promise.all([
+        teacherClient.getBrainStatus(),
+        teacherClient.getErrorLogs(50).catch(() => ({ logs: [] })),
+      ]);
       setStatus(data);
+      setErrorLogs(logsRes.logs ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Impossible de charger le diagnostic.');
     } finally {
@@ -333,6 +342,49 @@ export function BrainDiagnosticsView({ onNotice }: BrainDiagnosticsViewProps) {
                 </button>
               </div>
             ))}
+          </div>
+
+          {/* Server technical error logs (redacted) */}
+          <div className="space-y-3 rounded-2xl border border-white/[0.1] bg-[#0B2348] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-white">
+                Journaux techniques serveur ({errorLogs.length})
+              </h3>
+              <span className="text-[11px] text-[#9FB3D1]">
+                Clés API, jetons et mots de passe masqués automatiquement
+              </span>
+            </div>
+            {errorLogs.length === 0 ? (
+              <p className="text-xs text-[#9FB3D1]">
+                Aucune erreur technique récente enregistrée.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {errorLogs.slice(0, 20).map((log) => (
+                  <div
+                    key={log.id}
+                    className="rounded-xl border border-white/[0.08] bg-[#061735] p-3 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-mono font-semibold text-red-300">
+                        {log.errorType}
+                      </span>
+                      <span className="font-mono text-[#FFD700]">
+                        HTTP {log.httpStatus}
+                      </span>
+                      <span className="font-mono text-white">{log.endpoint}</span>
+                      <span className="text-[#9FB3D1]">
+                        Étape : <span className="text-white">{log.step}</span>
+                      </span>
+                      <span className="ml-auto text-[11px] text-[#9FB3D1]">
+                        {formatDateTime(log.timestamp)}
+                      </span>
+                    </div>
+                    <p className="mt-1 break-words text-[#C3D1E6]">{log.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}

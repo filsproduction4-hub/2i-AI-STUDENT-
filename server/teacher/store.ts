@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INITIAL_DOMAINS } from '../knowledge/domains.ts';
 import { FICTIVE_TEST_KNOWLEDGE } from '../knowledge/testDataset.ts';
-import { centralSearchIndex, normalizeText } from '../knowledge/searchIndex.ts';
+import { centralSearchIndex, isItemPublished, normalizeText } from '../knowledge/searchIndex.ts';
 import type {
   DomainChapterNode,
   DomainNode,
@@ -54,6 +54,7 @@ import type {
   StudentRevisionRecord,
   TeacherClassAssignmentRecord,
   TeacherStoreData,
+  TechnicalErrorLogRecord,
   UserRecord,
   WorkflowStage,
   ConversationRecord,
@@ -81,11 +82,21 @@ export function getUtcDateKey(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
+export function redactSensitiveText(text: string): string {
+  return String(text || '')
+    .replace(/AIza[0-9A-Za-z_-]{16,}/g, '[REDACTED_API_KEY]')
+    .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [REDACTED]')
+    .replace(/(x-goog-api-key|apiKey|api_key|password|mot_de_passe|secret|token)\s*[:=]\s*[^\s,;}"']+/gi, '$1=[REDACTED]')
+    .slice(0, 600);
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const STORE_PATH = path.resolve(DATA_DIR, '2i-store.json');
+const KNOWLEDGE_DIR = path.resolve(__dirname, '..', 'knowledge');
+const PUBLISHED_SNAPSHOT_PATH = path.resolve(KNOWLEDGE_DIR, 'publishedSnapshot.json');
 
 function genId(prefix: string): string {
   return `${prefix}-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
@@ -210,6 +221,7 @@ function createEmptyStore(): TeacherStoreData {
     studentTasks: [],
     guestUsage: {},
     savedConversations: {},
+    errorLogs: [],
   };
 }
 
@@ -281,6 +293,7 @@ function loadStoreFromDisk(): TeacherStoreData {
         !Array.isArray(parsed.savedConversations)
           ? parsed.savedConversations
           : {},
+      errorLogs: Array.isArray(parsed.errorLogs) ? parsed.errorLogs : [],
     };
   } catch (err) {
     console.error('[2i-store] Erreur de lecture du fichier store, réinitialisation sûre:', err);
@@ -477,6 +490,68 @@ class PersistentTeacherStore implements KnowledgeRepository {
     if (changed) {
       this.persist();
     }
+    this.exportPublishedSnapshot();
+  }
+
+  private exportPublishedSnapshot(): void {
+    try {
+      if (!fs.existsSync(KNOWLEDGE_DIR)) {
+        fs.mkdirSync(KNOWLEDGE_DIR, { recursive: true });
+      }
+      const activeDomains = this.data.domains.filter((d) => d.active !== false);
+      const activeDomainIds = new Set(activeDomains.map((d) => d.id));
+      const publishedItems: KnowledgeItem[] = this.data.knowledgeItems
+        .filter((item) => isItemPublished(item) && activeDomainIds.has(item.domainId))
+        .map((item) => ({
+          id: item.id,
+          code: item.code,
+          type: item.type,
+          title: item.title,
+          domainId: item.domainId,
+          subdomainId: item.subdomainId,
+          chapter: item.chapter,
+          definition: item.definition,
+          detailedExplanation: item.detailedExplanation,
+          importance: item.importance,
+          advantages: item.advantages,
+          disadvantages: item.disadvantages,
+          formulas: item.formulas,
+          variables: item.variables,
+          practicalExamples: item.practicalExamples,
+          applications: item.applications,
+          exercises: item.exercises,
+          corrections: item.corrections,
+          sources: item.sources,
+          synonyms: item.synonyms,
+          technicalTerms: item.technicalTerms,
+          relatedKnowledgeIds: Array.isArray(item.relatedKnowledgeIds) ? item.relatedKnowledgeIds : [],
+          author: item.author,
+          createdAt: item.createdAt,
+          updatedAt: item.updatedAt,
+          status: item.status,
+          lifecycleStatus: item.lifecycleStatus,
+          moderatorId: item.moderatorId,
+          moderatorName: item.moderatorName,
+          publishedAt: item.publishedAt,
+          version: item.version,
+          isTestData: item.isTestData,
+          missingCoverageTopics: item.missingCoverageTopics,
+          sourceDocumentId: item.sourceDocumentId,
+          sourceDocumentName: item.sourceDocumentName,
+          sourcePage: item.sourcePage,
+        }));
+
+      const snapshot = {
+        generatedAt: new Date().toISOString(),
+        domains: activeDomains,
+        items: publishedItems,
+      };
+      const tmpPath = path.resolve(KNOWLEDGE_DIR, `.publishedSnapshot.${process.pid}.${Date.now()}.tmp`);
+      fs.writeFileSync(tmpPath, JSON.stringify(snapshot, null, 2), 'utf8');
+      fs.renameSync(tmpPath, PUBLISHED_SNAPSHOT_PATH);
+    } catch (err) {
+      console.error('[2i-store] Impossible d’exporter publishedSnapshot.json:', err);
+    }
   }
 
   private persist(): void {
@@ -554,6 +629,35 @@ class PersistentTeacherStore implements KnowledgeRepository {
     }
     this.persist();
     return record;
+  }
+
+  addTechnicalErrorLog(
+    entry: Omit<TechnicalErrorLogRecord, 'id' | 'timestamp'>,
+  ): TechnicalErrorLogRecord {
+    if (!Array.isArray(this.data.errorLogs)) {
+      this.data.errorLogs = [];
+    }
+    const record: TechnicalErrorLogRecord = {
+      id: genId('err'),
+      timestamp: new Date().toISOString(),
+      errorType: String(entry.errorType || 'UNKNOWN_ERROR').slice(0, 80),
+      endpoint: String(entry.endpoint || '/api/chat').slice(0, 120),
+      httpStatus: Number.isFinite(entry.httpStatus) ? entry.httpStatus : 500,
+      step: String(entry.step || 'unknown').slice(0, 80),
+      message: redactSensitiveText(entry.message),
+      actorType: entry.actorType ?? 'system',
+    };
+    this.data.errorLogs.unshift(record);
+    if (this.data.errorLogs.length > 200) {
+      this.data.errorLogs = this.data.errorLogs.slice(0, 200);
+    }
+    this.persist();
+    return record;
+  }
+
+  listTechnicalErrorLogs(limit = 100): TechnicalErrorLogRecord[] {
+    const list = Array.isArray(this.data.errorLogs) ? this.data.errorLogs : [];
+    return list.slice(0, Math.max(1, Math.min(limit, 200)));
   }
 
   // --- Auth & Users ---
@@ -878,6 +982,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetId: domain.id,
       targetLabel: domain.name,
     });
+    this.exportPublishedSnapshot();
     return domain;
   }
 
@@ -924,6 +1029,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetId: domain.id,
       targetLabel: domain.name,
     });
+    this.exportPublishedSnapshot();
     return {
       ...domain,
       active: domain.active !== false,
@@ -978,6 +1084,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetLabel: domain.name,
       details: totalLinked > 0 ? `${totalLinked} élément(s) associé(s) supprimé(s)` : undefined,
     });
+    this.exportPublishedSnapshot();
     return { deletedDomainName: domain.name, removedItemsCount: totalLinked };
   }
 
@@ -1011,6 +1118,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetId: sub.id,
       targetLabel: `${domain.name} / ${sub.name}`,
     });
+    this.exportPublishedSnapshot();
     return sub;
   }
 
@@ -1066,6 +1174,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetId: chapterId,
       targetLabel: `${domain.name} / ${removed.name}`,
     });
+    this.exportPublishedSnapshot();
   }
 
   // --- Teacher Knowledge CRUD & Workflow ---
@@ -1490,6 +1599,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
               ? 'Archivée et retirée immédiatement du moteur de recherche.'
               : undefined,
     });
+    this.exportPublishedSnapshot();
 
     return existing;
   }
@@ -1526,6 +1636,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
         targetId: item.id,
         targetLabel: `${item.code} — ${item.title}`,
       });
+      this.exportPublishedSnapshot();
       return { ok: true, item, diagnostics: centralSearchIndex.getDiagnostics() };
     }
 
@@ -1554,6 +1665,7 @@ class PersistentTeacherStore implements KnowledgeRepository {
       targetType: 'knowledge',
       details: `${rebuild.indexedCount} indexée(s), ${rebuild.errorCount} erreur(s).`,
     });
+    this.exportPublishedSnapshot();
     return {
       ok: rebuild.errorCount === 0,
       indexedCount: rebuild.indexedCount,
@@ -4200,6 +4312,39 @@ class PersistentTeacherStore implements KnowledgeRepository {
       used: nextUsed,
       remaining: Math.max(0, GUEST_DAILY_QUESTION_LIMIT - nextUsed),
       resetDate: today,
+    };
+  }
+
+  /**
+   * Restores 1 guest question when a chat request fails due to a technical/upstream error
+   * before delivering an answer.
+   */
+  refundGuestQuestion(
+    guestKey: string,
+    dateOverride?: string,
+  ): {
+    limit: number;
+    used: number;
+    remaining: number;
+    resetDate: string;
+    blocked: boolean;
+  } {
+    const usage = this.ensureGuestUsageMap();
+    const today = dateOverride ?? getUtcDateKey();
+    const current = usage[guestKey];
+    const currentUsed = current && current.date === today ? Math.max(0, current.count) : 0;
+    const nextUsed = Math.max(0, currentUsed - 1);
+    if (current && current.date === today) {
+      usage[guestKey] = { date: today, count: nextUsed };
+      this.persist();
+    }
+    const remaining = Math.max(0, GUEST_DAILY_QUESTION_LIMIT - nextUsed);
+    return {
+      limit: GUEST_DAILY_QUESTION_LIMIT,
+      used: nextUsed,
+      remaining,
+      resetDate: today,
+      blocked: remaining <= 0,
     };
   }
 

@@ -268,6 +268,15 @@ export async function signOutFirebaseQuietly(): Promise<void> {
   }
 }
 
+export async function getCurrentFirebaseIdToken(): Promise<string | null> {
+  try {
+    if (!auth.currentUser) return null;
+    return await auth.currentUser.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
 const profileSyncInFlight = new Map<string, Promise<void>>();
 const ensuredProfileUids = new Set<string>();
 
