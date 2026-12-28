@@ -29,6 +29,7 @@ import { subscribeCatalogUpdated } from '../services/domainSync';
 import { knowledgeClient } from '../services/knowledgeClient';
 import type { Conversation, PageId, TeacherUser } from '../types';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -547,6 +548,7 @@ export function Sidebar({
 
         {/* Role-gated admin/teacher entry + auth footer */}
         <div className="border-t border-white/[0.08] px-3 py-2.5 space-y-2">
+          <PWAInstallButton variant="sidebar" />
           {isAdminPanelAuthorized(currentUser) && (
             <button
               type="button"

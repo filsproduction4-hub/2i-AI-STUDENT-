@@ -15,6 +15,7 @@ import { CommunicationHubView } from './components/communication/CommunicationHu
 import { StudentPersonalWorkspaceView } from './components/personal/StudentPersonalWorkspaceView';
 import { AcademicIntelligenceView } from './components/analytics/AcademicIntelligenceView';
 import { AuthModal } from './components/AuthModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { aiProvider } from './services/aiClient';
 import {
   isAdminPanelAuthorized,
@@ -545,6 +546,7 @@ export default function App() {
           setCurrentUser(user);
         }}
       />
+      <OfflineIndicator />
     </div>
   );
 }

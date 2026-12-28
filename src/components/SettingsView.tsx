@@ -11,6 +11,7 @@ import {
 import type { Conversation, FontScale, UserSettings } from '../types';
 import { logoFileToDataUrl } from '../services/fileUtils';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -106,12 +107,24 @@ export function SettingsView({
           Personnalise l’identité visuelle et le confort de lecture de ton espace 2i AI Student.
         </p>
 
-        {/* Logo import slot */}
+        {/* PWA Installation section */}
         <section className="mt-8 rounded-2xl border border-white/[0.09] bg-[#0B2348]/70 p-5 sm:p-6">
+          <h2 className="text-base font-semibold text-white">Installer sur ton appareil</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#9FB3D1]">
+            Installe 2i AI Student sur ton téléphone, ta tablette ou ton ordinateur pour y accéder
+            en plein écran comme une application native, même avec une connexion instable.
+          </p>
+          <div className="mt-4">
+            <PWAInstallButton variant="settings" />
+          </div>
+        </section>
+
+        {/* Logo import slot */}
+        <section className="mt-5 rounded-2xl border border-white/[0.09] bg-[#0B2348]/70 p-5 sm:p-6">
           <h2 className="text-base font-semibold text-white">Logo de l’application</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-[#9FB3D1]">
-            Importe le véritable logo 2i AI Student (PNG, JPG, WebP ou SVG, max 2 Mo). Il
-            remplacera aussitôt le monogramme dans l’en-tête, le menu et le filigrane d’accueil.
+            Le logo officiel 2i AI Student est appliqué partout. Tu peux aussi importer une image
+            personnalisée (PNG, JPG, WebP ou SVG, max 2 Mo) si tu le souhaites.
           </p>
 
           <div className="mt-5 flex flex-col items-start gap-5 sm:flex-row sm:items-center">

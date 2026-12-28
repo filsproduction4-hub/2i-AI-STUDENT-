@@ -1,8 +1,8 @@
 export const BRAND = {
   name: '2i AI Student',
-  tagline: "Pose-moi tes questions sur la Banque, la Finance et l'Assurance. Apprenons ensemble.",
-  greetingLine1: 'SALUT FILS,',
-  greetingLine2: 'ON FAIT QUOI ?',
+  tagline: '',
+  greetingLine1: '',
+  greetingLine2: '',
   domains: ['Banque', 'Finance', 'Assurance'] as const,
 } as const;
 
