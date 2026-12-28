@@ -1,10 +1,8 @@
 import { ArrowRight, LogIn } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
-import { PWAInstallButton } from './PWAInstallButton';
 import type { ChatQuotaStatus, TeacherUser } from '../types';
 
 interface HomeHeroProps {
-  customLogoUrl: string | null;
+  customLogoUrl?: string | null;
   currentUser: TeacherUser | null;
   quota: ChatQuotaStatus | null;
   onContinueWithoutAccount: () => void;
@@ -13,7 +11,6 @@ interface HomeHeroProps {
 }
 
 export function HomeHero({
-  customLogoUrl,
   currentUser,
   quota,
   onContinueWithoutAccount,
@@ -21,13 +18,6 @@ export function HomeHero({
 }: HomeHeroProps) {
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden px-5 py-8 sm:px-8 sm:py-12">
-      <div className="flex items-center justify-center">
-        <BrandLogo
-          customLogoUrl={customLogoUrl}
-          size={168}
-          className="ring-2 ring-[#FFD700]/25 shadow-2xl shadow-black/50 sm:scale-110"
-        />
-      </div>
 
       {!currentUser && (
         <div className="flex w-full max-w-md flex-col items-center gap-3">
@@ -58,8 +48,6 @@ export function HomeHero({
           )}
         </div>
       )}
-
-      <PWAInstallButton variant="hero" />
     </div>
   );
 }

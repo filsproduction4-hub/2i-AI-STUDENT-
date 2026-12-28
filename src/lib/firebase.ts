@@ -17,6 +17,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocFromServer,
   getDocs,
   getFirestore,
@@ -25,6 +26,7 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -266,58 +268,106 @@ export async function signOutFirebaseQuietly(): Promise<void> {
   }
 }
 
+const profileSyncInFlight = new Map<string, Promise<void>>();
+const ensuredProfileUids = new Set<string>();
+
 export async function syncFirebaseProfileToFirestore(): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.email || !user.emailVerified) return;
-  const path = `users/${user.uid}`;
-  try {
-    const payload: Record<string, unknown> = {
-      uid: user.uid,
-      email: user.email,
-      fullName: (user.displayName || user.email.split('@')[0] || 'Étudiant').slice(0, 120),
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-    if (user.photoURL && user.photoURL.length <= 500) {
-      payload.photoUrl = user.photoURL;
-    }
-    await setDoc(doc(db, 'users', user.uid), payload, { merge: false }).catch(async () => {
-      const updatePayload: Record<string, unknown> = {
-        fullName: payload.fullName,
-        updatedAt: serverTimestamp(),
-      };
-      if (payload.photoUrl) updatePayload.photoUrl = payload.photoUrl;
-      await setDoc(doc(db, 'users', user.uid), updatePayload, { merge: true });
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+
+  const existingPromise = profileSyncInFlight.get(user.uid);
+  if (existingPromise) {
+    return existingPromise;
   }
+
+  const path = `users/${user.uid}`;
+  const fullName = (user.displayName || user.email.split('@')[0] || 'Étudiant').trim().slice(0, 120) || 'Étudiant';
+  const photoUrl = user.photoURL && user.photoURL.length <= 500 ? user.photoURL : undefined;
+
+  const run = (async () => {
+    try {
+      const userRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(userRef);
+
+      if (!snap.exists()) {
+        const createPayload: Record<string, unknown> = {
+          uid: user.uid,
+          email: user.email,
+          fullName,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        if (photoUrl) {
+          createPayload.photoUrl = photoUrl;
+        }
+        await setDoc(userRef, createPayload);
+      } else {
+        const existingData = snap.data() as Record<string, unknown>;
+        const nameChanged = existingData.fullName !== fullName;
+        const photoChanged = Boolean(photoUrl && existingData.photoUrl !== photoUrl);
+        if (nameChanged || photoChanged) {
+          const updatePayload: Record<string, unknown> = {
+            fullName,
+            updatedAt: serverTimestamp(),
+          };
+          if (photoUrl) {
+            updatePayload.photoUrl = photoUrl;
+          }
+          await updateDoc(userRef, updatePayload);
+        }
+      }
+      ensuredProfileUids.add(user.uid);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    } finally {
+      profileSyncInFlight.delete(user.uid);
+    }
+  })();
+
+  profileSyncInFlight.set(user.uid, run);
+  return run;
 }
 
 export async function saveConversationToFirestore(conv: Conversation): Promise<void> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified) return;
+
+  // Ensure users/{uid} exists before writing subcollection (required by security rules)
+  if (!ensuredProfileUids.has(user.uid)) {
+    await syncFirebaseProfileToFirestore();
+  }
+
   const safeId = conv.id.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 128);
+  if (!safeId) return;
+
   const path = `users/${user.uid}/conversations/${safeId}`;
+  const title = (conv.title || '').trim().slice(0, 160) || 'Nouvelle conversation';
   const messages = conv.messages.slice(-200).map((m) => ({
-    id: m.id,
-    role: m.role,
+    id: String(m.id ?? ''),
+    role: m.role === 'user' ? 'user' : 'assistant',
     content: (m.content || '').slice(0, 12000),
-    createdAt: m.createdAt,
+    createdAt: Number(m.createdAt ?? Date.now()),
   }));
+
   try {
-    await setDoc(
-      doc(db, 'users', user.uid, 'conversations', safeId),
-      {
+    const convRef = doc(db, 'users', user.uid, 'conversations', safeId);
+    const snap = await getDoc(convRef);
+    if (!snap.exists()) {
+      await setDoc(convRef, {
         id: safeId,
         ownerId: user.uid,
-        title: (conv.title || 'Nouvelle conversation').slice(0, 160),
+        title,
         messages,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      },
-      { merge: true },
-    );
+      });
+    } else {
+      await updateDoc(convRef, {
+        title,
+        messages,
+        updatedAt: serverTimestamp(),
+      });
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

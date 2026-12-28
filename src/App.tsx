@@ -16,6 +16,7 @@ import { StudentPersonalWorkspaceView } from './components/personal/StudentPerso
 import { AcademicIntelligenceView } from './components/analytics/AcademicIntelligenceView';
 import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import {
   buildClientUserFromFirebase,
   deleteConversationFromFirestore,
@@ -158,8 +159,10 @@ export default function App() {
         setConversations(finalMerged);
         if (finalMerged.length > 0) {
           void teacherClient.saveUserConversations(finalMerged).catch(() => {});
+          await syncFirebaseProfileToFirestore().catch(() => {});
+          if (cancelled) return;
           for (const conv of finalMerged.slice(0, 10)) {
-            void saveConversationToFirestore(conv).catch(() => {});
+            await saveConversationToFirestore(conv).catch(() => {});
           }
         }
       } catch {
@@ -533,6 +536,7 @@ export default function App() {
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[#061735] text-white">
+      <PWAInstallButton variant="banner" />
       <Header
         customLogoUrl={settings.customLogoDataUrl}
         onOpenMenu={() => setSidebarOpen(true)}

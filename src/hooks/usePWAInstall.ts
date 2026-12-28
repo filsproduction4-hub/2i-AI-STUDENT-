@@ -22,6 +22,9 @@ function checkIsStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
     (window.navigator as unknown as { standalone?: boolean }).standalone === true
   );
 }
@@ -34,6 +37,7 @@ function ensureGlobalListeners(): void {
   window.addEventListener('beforeinstallprompt', (e: Event) => {
     e.preventDefault();
     cachedDeferredPrompt = e as BeforeInstallPromptEvent;
+    cachedInstalled = false;
     emitChange();
   });
 
@@ -45,11 +49,11 @@ function ensureGlobalListeners(): void {
 
   const media = window.matchMedia('(display-mode: standalone)');
   const onDisplayChange = (event: MediaQueryListEvent) => {
-    if (event.matches) {
-      cachedInstalled = true;
+    cachedInstalled = event.matches || checkIsStandalone();
+    if (cachedInstalled) {
       cachedDeferredPrompt = null;
-      emitChange();
     }
+    emitChange();
   };
   if (typeof media.addEventListener === 'function') {
     media.addEventListener('change', onDisplayChange);

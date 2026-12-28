@@ -1,7 +1,6 @@
 import { Menu, SquarePen } from 'lucide-react';
 import { BRAND } from '../config/brand';
 import { BrandLogo } from './BrandLogo';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   customLogoUrl: string | null;
@@ -40,18 +39,15 @@ export function Header({
           </span>
         </button>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <PWAInstallButton variant="header" />
-          <button
-            type="button"
-            onClick={onNewConversation}
-            aria-label="Nouvelle conversation"
-            title="Nouvelle conversation"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#FFD700] transition-colors duration-150 hover:bg-[#0B2348] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
-          >
-            <SquarePen className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onNewConversation}
+          aria-label="Nouvelle conversation"
+          title="Nouvelle conversation"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#FFD700] transition-colors duration-150 hover:bg-[#0B2348] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]"
+        >
+          <SquarePen className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
     </header>
   );
