@@ -1,5 +1,10 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { type Response } from 'express';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getDomainName, getSubdomainName } from '../knowledge/domains.ts';
 import { runKnowledgeRetrieval } from '../knowledge/responsePipeline.ts';
 import type {
@@ -41,7 +46,80 @@ import type {
   ExtendedKnowledgeItem,
   LearningRequestStatus,
   ProposedConcept,
+  StoredConversation,
+  StoredConversationMessage,
+  UserRole,
 } from './types.ts';
+
+const __routesFilename = fileURLToPath(import.meta.url);
+const __routesDirname = path.dirname(__routesFilename);
+
+function getFirebaseProjectId(): string | null {
+  try {
+    const configPath = path.resolve(__routesDirname, '..', '..', 'firebase-applet-config.json');
+    if (!fs.existsSync(configPath)) return process.env.FIREBASE_PROJECT_ID?.trim() || null;
+    const raw = JSON.parse(fs.readFileSync(configPath, 'utf8')) as { projectId?: string };
+    return raw.projectId?.trim() || process.env.FIREBASE_PROJECT_ID?.trim() || null;
+  } catch {
+    return process.env.FIREBASE_PROJECT_ID?.trim() || null;
+  }
+}
+
+function getFirebaseAuthAdmin() {
+  const projectId = getFirebaseProjectId();
+  if (!projectId) {
+    throw new Error('FIREBASE_NOT_CONFIGURED');
+  }
+  const app = getApps().length > 0 ? getApps()[0] : initializeApp({ projectId });
+  return getAuth(app);
+}
+
+function sanitizeStoredConversations(raw: unknown): StoredConversation[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((c): c is Record<string, unknown> => Boolean(c) && typeof c === 'object')
+    .slice(0, 60)
+    .map((c) => {
+      const id = typeof c.id === 'string' && c.id.trim() ? c.id.trim().slice(0, 120) : '';
+      const title =
+        typeof c.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 200) : 'Nouvelle conversation';
+      const createdAt = typeof c.createdAt === 'number' && Number.isFinite(c.createdAt) ? c.createdAt : Date.now();
+      const updatedAt = typeof c.updatedAt === 'number' && Number.isFinite(c.updatedAt) ? c.updatedAt : createdAt;
+      const rawMsgs = Array.isArray(c.messages) ? c.messages : [];
+      const messages: StoredConversationMessage[] = rawMsgs
+        .filter((m): m is Record<string, unknown> => Boolean(m) && typeof m === 'object')
+        .slice(-150)
+        .map((m) => ({
+          id: typeof m.id === 'string' && m.id.trim() ? m.id.trim().slice(0, 120) : `m-${Date.now()}`,
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: typeof m.content === 'string' ? m.content.slice(0, 24_000) : '',
+          createdAt: typeof m.createdAt === 'number' && Number.isFinite(m.createdAt) ? m.createdAt : Date.now(),
+          attachments: Array.isArray(m.attachments)
+            ? m.attachments
+                .filter((a): a is Record<string, unknown> => Boolean(a) && typeof a === 'object')
+                .slice(0, 4)
+                .map((a) => ({
+                  id: typeof a.id === 'string' ? a.id.slice(0, 100) : 'att',
+                  name: typeof a.name === 'string' ? a.name.slice(0, 160) : 'fichier',
+                  mimeType: typeof a.mimeType === 'string' ? a.mimeType.slice(0, 100) : 'application/octet-stream',
+                  size: typeof a.size === 'number' && Number.isFinite(a.size) ? Math.max(0, a.size) : 0,
+                }))
+            : undefined,
+          coverage: typeof m.coverage === 'string' ? m.coverage.slice(0, 40) : undefined,
+          detectedDomain: typeof m.detectedDomain === 'string' ? m.detectedDomain.slice(0, 120) : null,
+          searchMode: typeof m.searchMode === 'string' ? m.searchMode.slice(0, 60) : undefined,
+          citations: Array.isArray(m.citations) ? m.citations.slice(0, 20) : undefined,
+          missingAspects: Array.isArray(m.missingAspects)
+            ? m.missingAspects.filter((s): s is string => typeof s === 'string').slice(0, 15)
+            : undefined,
+          usedAttachmentAnalysis: m.usedAttachmentAnalysis === true ? true : undefined,
+          error: typeof m.error === 'string' ? m.error.slice(0, 500) : undefined,
+          isError: m.isError === true ? true : undefined,
+        }));
+      return { id, title, createdAt, updatedAt, messages };
+    })
+    .filter((c) => c.id.length > 0 && c.messages.length > 0);
+}
 
 const ALLOWED_KNOWLEDGE_TYPES = new Set<KnowledgeType>([
   'concept',
@@ -366,6 +444,95 @@ export function createTeacherRouter() {
   router.get('/auth/me', requireAuth, (req: AuthenticatedRequest, res: Response) => {
     res.json({ user: req.user });
   });
+
+  // Google Sign-In via Firebase Auth (verifies cryptographic ID token; never trusts raw email)
+  router.post('/auth/firebase-login', async (req, res: Response) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const idToken = typeof body.idToken === 'string' ? body.idToken.trim() : '';
+      if (!idToken) {
+        res.status(400).json({ message: 'Jeton Google manquant.' });
+        return;
+      }
+
+      const authAdmin = getFirebaseAuthAdmin();
+      const decoded = await authAdmin.verifyIdToken(idToken);
+      const email = decoded.email?.trim().toLowerCase() ?? '';
+      if (!email || !decoded.email_verified) {
+        res.status(403).json({
+          code: 'EMAIL_NOT_VERIFIED',
+          message: 'Adresse e-mail Google non vérifiée.',
+        });
+        return;
+      }
+
+      const fullName =
+        (typeof decoded.name === 'string' && decoded.name.trim()) ||
+        (typeof body.displayName === 'string' && body.displayName.trim()) ||
+        email.split('@')[0];
+
+      const result = teacherStore.findOrCreateFirebaseUser({
+        email,
+        fullName,
+        uid: decoded.uid,
+      });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'ACCOUNT_DISABLED') {
+        res.status(403).json({
+          code: 'ACCOUNT_DISABLED',
+          message: 'Ce compte est désactivé. Contacte l’administrateur.',
+        });
+        return;
+      }
+      if (err instanceof Error && err.message === 'FIREBASE_NOT_CONFIGURED') {
+        res.status(503).json({
+          code: 'FIREBASE_NOT_CONFIGURED',
+          message: 'L’authentification Google n’est pas encore configurée sur ce serveur.',
+        });
+        return;
+      }
+      console.error('[2i-auth] firebase-login verify error:', err);
+      res.status(401).json({
+        code: 'INVALID_FIREBASE_TOKEN',
+        message: 'Jeton Google invalide ou expiré. Réessaie la connexion.',
+      });
+    }
+  });
+
+  // =========================================================================
+  // SAVED CONVERSATIONS (authenticated user only, cross-device persistence)
+  // =========================================================================
+
+  router.get('/student/conversations', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+    const conversations = teacherStore.getUserConversations(req.user!.id);
+    res.json({ conversations });
+  });
+
+  router.put('/student/conversations', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const sanitized = sanitizeStoredConversations(body.conversations);
+    const merged = teacherStore.saveUserConversations(req.user!.id, sanitized);
+    res.json({ conversations: merged });
+  });
+
+  router.delete(
+    '/student/conversations/:id',
+    requireAuth,
+    (req: AuthenticatedRequest, res: Response) => {
+      const convId = req.params.id?.trim() ?? '';
+      if (!convId) {
+        res.status(400).json({ message: 'Identifiant de conversation invalide.' });
+        return;
+      }
+      const deleted = teacherStore.deleteUserConversation(req.user!.id, convId);
+      if (!deleted) {
+        res.status(404).json({ message: 'Conversation introuvable.' });
+        return;
+      }
+      res.json({ ok: true });
+    },
+  );
 
   // =========================================================================
   // TEACHER DASHBOARD & DOMAINS (authenticated)
@@ -1833,6 +2000,107 @@ export function createTeacherRouter() {
     requireAdmin,
     (req: AuthenticatedRequest, res: Response) => {
       res.json(teacherStore.getTeacherContributions(req.params.id));
+    },
+  );
+
+  // Admin: list & search ALL registered accounts (students, teachers, admin)
+  router.get(
+    '/admin/users',
+    requireAuth,
+    requireAdmin,
+    (req: AuthenticatedRequest, res: Response) => {
+      const query = typeof req.query.q === 'string' ? req.query.q : '';
+      const rawRole = typeof req.query.role === 'string' ? req.query.role : 'all';
+      const roleFilter: UserRole | 'all' =
+        rawRole === 'etudiant' || rawRole === 'enseignant' || rawRole === 'admin_principal'
+          ? rawRole
+          : 'all';
+
+      const users = teacherStore.listAllUsers(query, roleFilter);
+      const allKnowledge = teacherStore.listAllExtendedKnowledge();
+      const allDocs = teacherStore.listDocuments();
+
+      res.json({
+        users: users.map((u) => ({
+          ...u,
+          contributionsCount: allKnowledge.filter((k) => k.authorId === u.id).length,
+          validatedCount: allKnowledge.filter(
+            (k) => k.authorId === u.id && k.status === 'valide',
+          ).length,
+          documentsCount: allDocs.filter((d) => d.authorId === u.id).length,
+        })),
+      });
+    },
+  );
+
+  router.get(
+    '/admin/users/:id/profile',
+    requireAuth,
+    requireAdmin,
+    (req: AuthenticatedRequest, res: Response) => {
+      const profile = teacherStore.getUserProfileSummary(req.params.id);
+      if (!profile) {
+        res.status(404).json({ message: 'Utilisateur introuvable.' });
+        return;
+      }
+      res.json(profile);
+    },
+  );
+
+  router.post(
+    '/admin/users/:id/role',
+    requireAuth,
+    requireAdmin,
+    (req: AuthenticatedRequest, res: Response) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const nextRole = body.role;
+      if (nextRole === 'admin_principal') {
+        res.status(403).json({
+          code: 'ADMIN_ROLE_PROTECTED',
+          message:
+            'Le rôle administrateur principal est strictement protégé et ne peut pas être attribué depuis cette interface.',
+        });
+        return;
+      }
+      if (nextRole !== 'enseignant' && nextRole !== 'etudiant') {
+        res.status(400).json({
+          message: 'Rôle invalide. Valeurs autorisées : enseignant ou etudiant.',
+        });
+        return;
+      }
+      const domainIds = Array.isArray(body.domainIds)
+        ? asStringArray(body.domainIds, 20, 80)
+        : undefined;
+
+      try {
+        const updated = teacherStore.changeUserRole(
+          req.user!,
+          req.params.id,
+          nextRole,
+          domainIds,
+        );
+        res.json({ user: updated });
+      } catch (err) {
+        if (err instanceof Error && err.message === 'USER_NOT_FOUND') {
+          res.status(404).json({
+            code: 'USER_NOT_FOUND',
+            message: 'Utilisateur inscrit introuvable. Un visiteur sans compte ne peut pas être nommé enseignant.',
+          });
+          return;
+        }
+        if (err instanceof Error && err.message === 'CANNOT_MODIFY_PRIMARY_ADMIN') {
+          res.status(403).json({
+            code: 'CANNOT_MODIFY_PRIMARY_ADMIN',
+            message: 'Le rôle de l’administrateur principal est protégé et ne peut pas être modifié.',
+          });
+          return;
+        }
+        if (err instanceof Error && err.message === 'ADMIN_ONLY') {
+          res.status(403).json({ code: 'ADMIN_ONLY', message: 'Action réservée à l’administrateur principal.' });
+          return;
+        }
+        res.status(500).json({ message: 'Impossible de modifier le rôle de cet utilisateur.' });
+      }
     },
   );
 

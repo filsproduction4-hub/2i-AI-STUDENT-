@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -22,9 +23,10 @@ import { createClassRouter } from './server/classes/classRoutes.ts';
 import { createCommunicationRouter } from './server/communication/communicationRoutes.ts';
 import { createPersonalRouter } from './server/student/personalRoutes.ts';
 import { createIntelligenceRouter } from './server/analytics/intelligenceRoutes.ts';
+import { extractBearerToken, hashSessionToken } from './server/teacher/auth.ts';
 import { getDocumentMaxSizeMb } from './server/teacher/documentVault.ts';
 import { createTeacherRouter } from './server/teacher/routes.ts';
-import { teacherStore } from './server/teacher/store.ts';
+import { GUEST_DAILY_QUESTION_LIMIT, getUtcDateKey, teacherStore } from './server/teacher/store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,6 +71,25 @@ function validateAttachments(raw: unknown): IncomingAttachment[] {
     result.push({ name, mimeType, dataBase64, textContent });
   }
   return result;
+}
+
+function getGuestQuotaKey(req: Request): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  const firstIp =
+    typeof forwarded === 'string'
+      ? forwarded.split(',')[0].trim()
+      : Array.isArray(forwarded)
+        ? forwarded[0]?.trim()
+        : '';
+  const rawIp = firstIp || req.socket.remoteAddress || 'unknown';
+  const normalized = rawIp.replace(/^::ffff:/, '').toLowerCase();
+  return `ip_${crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32)}`;
+}
+
+function resolveOptionalAuthUser(req: Request) {
+  const token = extractBearerToken(req);
+  if (!token) return null;
+  return teacherStore.resolveUserByTokenHash(hashSessionToken(token));
 }
 
 async function startServer(): Promise<void> {
@@ -263,6 +284,30 @@ async function startServer(): Promise<void> {
     }
   });
 
+  // Public endpoint: check current user/guest daily question quota (server-enforced)
+  app.get('/api/chat/quota', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const user = resolveOptionalAuthUser(req);
+    if (user && user.active) {
+      res.json({
+        authenticated: true,
+        unlimited: true,
+        limit: null,
+        used: 0,
+        remaining: null,
+        resetDate: getUtcDateKey(),
+        blocked: false,
+      });
+      return;
+    }
+    const quota = teacherStore.getGuestQuota(getGuestQuotaKey(req));
+    res.json({
+      authenticated: false,
+      unlimited: false,
+      ...quota,
+    });
+  });
+
   app.post('/api/chat', async (req: Request, res: Response) => {
     const body = (req.body ?? {}) as Record<string, unknown>;
     const message = typeof body.message === 'string' ? body.message : '';
@@ -313,6 +358,39 @@ async function startServer(): Promise<void> {
       .slice(-16)
       .map((h) => ({ role: h.role, content: h.content.slice(0, MAX_MESSAGE_CHARS) }));
 
+    // Enforce daily guest quota strictly server-side BEFORE calling Gemini
+    const authUser = resolveOptionalAuthUser(req);
+    let guestQuotaEvent: Record<string, unknown> | null = null;
+    if (!authUser || !authUser.active) {
+      const consumption = teacherStore.consumeGuestQuestion(getGuestQuotaKey(req));
+      if (!consumption.allowed) {
+        res.status(429).json({
+          code: 'DAILY_LIMIT_REACHED',
+          message: `Tu as atteint la limite de ${GUEST_DAILY_QUESTION_LIMIT} questions gratuites pour aujourd’hui. Crée un compte ou connecte-toi pour poser des questions illimitées et conserver ton historique.`,
+          quota: {
+            authenticated: false,
+            unlimited: false,
+            limit: consumption.limit,
+            used: consumption.used,
+            remaining: 0,
+            resetDate: consumption.resetDate,
+            blocked: true,
+          },
+        });
+        return;
+      }
+      guestQuotaEvent = {
+        type: 'quota',
+        authenticated: false,
+        unlimited: false,
+        limit: consumption.limit,
+        used: consumption.used,
+        remaining: consumption.remaining,
+        resetDate: consumption.resetDate,
+        blocked: consumption.remaining <= 0,
+      };
+    }
+
     const payload: ChatRequestPayload = {
       message,
       history,
@@ -338,6 +416,10 @@ async function startServer(): Promise<void> {
         res.write(`data: ${JSON.stringify(data)}\n\n`);
       }
     };
+
+    if (guestQuotaEvent) {
+      writeSse(guestQuotaEvent);
+    }
 
     const keepaliveTimer = setInterval(() => {
       if (!res.writableEnded && !res.destroyed) {

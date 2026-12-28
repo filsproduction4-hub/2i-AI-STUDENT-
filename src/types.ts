@@ -193,6 +193,16 @@ export interface UserSettings {
   fontScale: FontScale;
 }
 
+export interface ChatQuotaStatus {
+  authenticated: boolean;
+  unlimited: boolean;
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+  resetDate: string;
+  blocked: boolean;
+}
+
 export type AiStreamEvent =
   | {
       type: 'meta';
@@ -203,9 +213,10 @@ export type AiStreamEvent =
       missingAspects?: string[];
       usedAttachmentAnalysis?: boolean;
     }
+  | ({ type: 'quota' } & ChatQuotaStatus)
   | { type: 'delta'; text: string }
   | { type: 'done' }
-  | { type: 'error'; code?: string; message: string };
+  | { type: 'error'; code?: string; message: string; quota?: ChatQuotaStatus };
 
 export interface SendMessageParams {
   message: string;
@@ -258,7 +269,22 @@ export interface TeacherUser {
   contributionsCount?: number;
   validatedCount?: number;
   documentsCount?: number;
+  authProvider?: 'local' | 'google';
   canAccessAdminPanel?: boolean;
+}
+
+export interface AdminUserProfile {
+  user: TeacherUser;
+  stats: {
+    contributionsCount: number;
+    validatedCount: number;
+    documentsCount: number;
+    exercisesCount: number;
+    examAttemptsCount: number;
+    savedConversationsCount: number;
+    classesCount: number;
+  };
+  recentAudit: AuditLogRecord[];
 }
 
 export interface AuthStatus {

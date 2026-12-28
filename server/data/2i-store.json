@@ -261,7 +261,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.343Z",
       "publishedAt": "2026-12-27T18:11:10.343Z",
-      "indexedAt": "2026-12-27T19:58:20.511Z"
+      "indexedAt": "2026-12-28T08:57:31.014Z"
     },
     {
       "id": "knw-1798395070334-0ec4da",
@@ -310,7 +310,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.336Z",
       "publishedAt": "2026-12-27T18:11:10.336Z",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.014Z"
     },
     {
       "id": "knw-1798395070327-98a428",
@@ -359,7 +359,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.330Z",
       "publishedAt": "2026-12-27T18:11:10.330Z",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.014Z"
     },
     {
       "id": "knw-1798395070318-41a75a",
@@ -408,7 +408,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.321Z",
       "publishedAt": "2026-12-27T18:11:10.321Z",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.015Z"
     },
     {
       "id": "knw-1798395070308-550b98",
@@ -457,7 +457,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.312Z",
       "publishedAt": "2026-12-27T18:11:10.312Z",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.015Z"
     },
     {
       "id": "knw-1798395070296-dd7c0b",
@@ -584,7 +584,7 @@
       "moderatorId": "usr-1798390694120-c3f6bf",
       "publishedAt": "2026-12-27T17:04:10.180Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.015Z"
     },
     {
       "id": "knw-bnk-001",
@@ -689,7 +689,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.512Z"
+      "indexedAt": "2026-12-28T08:57:31.015Z"
     },
     {
       "id": "knw-bnk-003",
@@ -798,7 +798,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.513Z"
+      "indexedAt": "2026-12-28T08:57:31.016Z"
     },
     {
       "id": "knw-bnk-002",
@@ -898,7 +898,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.513Z"
+      "indexedAt": "2026-12-28T08:57:31.016Z"
     },
     {
       "id": "knw-fin-001",
@@ -1001,7 +1001,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.513Z"
+      "indexedAt": "2026-12-28T08:57:31.016Z"
     },
     {
       "id": "knw-fin-002",
@@ -1097,7 +1097,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.514Z"
+      "indexedAt": "2026-12-28T08:57:31.017Z"
     },
     {
       "id": "knw-fin-003",
@@ -1196,7 +1196,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.514Z"
+      "indexedAt": "2026-12-28T08:57:31.017Z"
     },
     {
       "id": "knw-fin-004",
@@ -1312,7 +1312,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.514Z"
+      "indexedAt": "2026-12-28T08:57:31.017Z"
     },
     {
       "id": "knw-ass-001",
@@ -1422,7 +1422,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.515Z"
+      "indexedAt": "2026-12-28T08:57:31.018Z"
     },
     {
       "id": "knw-ass-002",
@@ -1512,7 +1512,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-27T19:58:20.515Z"
+      "indexedAt": "2026-12-28T08:57:31.018Z"
     },
     {
       "id": "knw-bnk-draft-001",
@@ -4718,5 +4718,29 @@
   "studentQuizzes": [],
   "exams": [],
   "examQuestionsBank": [],
-  "examAttempts": []
+  "examAttempts": [],
+  "academicYears": [],
+  "classes": [],
+  "classGroups": [],
+  "classMemberships": [],
+  "groupMemberships": [],
+  "classJoinRequests": [],
+  "teacherAssignments": [],
+  "inviteCodes": [],
+  "classAnnouncements": [],
+  "conversations": [],
+  "messages": [],
+  "pedagogicalQuestions": [],
+  "notifications": [],
+  "messageReports": [],
+  "moderationActions": [],
+  "studentNotes": [],
+  "studentSheets": [],
+  "studentPersonalDocs": [],
+  "studentFolders": [],
+  "studentFavorites": [],
+  "studentCalendarEvents": [],
+  "studentTasks": [],
+  "guestUsage": {},
+  "savedConversations": {}
 }

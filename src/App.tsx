@@ -16,6 +16,12 @@ import { StudentPersonalWorkspaceView } from './components/personal/StudentPerso
 import { AcademicIntelligenceView } from './components/analytics/AcademicIntelligenceView';
 import { AuthModal } from './components/AuthModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import {
+  deleteConversationFromFirestore,
+  loadConversationsFromFirestore,
+  saveConversationToFirestore,
+  signOutFirebaseQuietly,
+} from './lib/firebase';
 import { aiProvider } from './services/aiClient';
 import {
   isAdminPanelAuthorized,
@@ -28,11 +34,31 @@ import { createConversationTitle, storageService } from './services/storage';
 import type {
   Attachment,
   ChatMessage,
+  ChatQuotaStatus,
   Conversation,
   PageId,
   UserSettings,
   TeacherUser,
 } from './types';
+
+function mergeConversations(
+  localList: Conversation[],
+  remoteList: Conversation[],
+): Conversation[] {
+  const byId = new Map<string, Conversation>();
+  for (const c of remoteList) {
+    byId.set(c.id, c);
+  }
+  for (const c of localList) {
+    const prev = byId.get(c.id);
+    if (!prev || c.updatedAt >= prev.updatedAt) {
+      byId.set(c.id, c);
+    }
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 60);
+}
 
 function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -52,7 +78,23 @@ export default function App() {
   const [initialKnowledgeItemId, setInitialKnowledgeItemId] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<TeacherUser | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [quota, setQuota] = useState<ChatQuotaStatus | null>(null);
+  const [inputFocusSignal, setInputFocusSignal] = useState(0);
   const [domains, setDomains] = useState<Array<{ id: string; name: string }>>([]);
+
+  const conversationsRef = useRef<Conversation[]>(conversations);
+  const syncedUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
+  const refreshQuota = useCallback(() => {
+    teacherClient
+      .getChatQuota()
+      .then((q) => setQuota(q))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (getAuthToken()) {
@@ -63,6 +105,47 @@ export default function App() {
       setCurrentUser(nextUser);
     });
   }, []);
+
+  // Refresh server-enforced quota whenever auth state changes
+  useEffect(() => {
+    refreshQuota();
+  }, [currentUser, refreshQuota]);
+
+  // On sign-in: preserve active guest conversation(s), merge with server (+ Firestore) history
+  useEffect(() => {
+    if (!currentUser) {
+      syncedUserIdRef.current = null;
+      return;
+    }
+    if (syncedUserIdRef.current === currentUser.id) return;
+    syncedUserIdRef.current = currentUser.id;
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const [serverRes, firestoreList] = await Promise.all([
+          teacherClient.getUserConversations().catch(() => ({ conversations: [] as Conversation[] })),
+          loadConversationsFromFirestore().catch(() => [] as Conversation[]),
+        ]);
+        if (cancelled) return;
+        const remoteMerged = mergeConversations(serverRes.conversations, firestoreList);
+        const finalMerged = mergeConversations(conversationsRef.current, remoteMerged);
+        setConversations(finalMerged);
+        if (finalMerged.length > 0) {
+          void teacherClient.saveUserConversations(finalMerged).catch(() => {});
+          for (const conv of finalMerged.slice(0, 10)) {
+            void saveConversationToFirestore(conv).catch(() => {});
+          }
+        }
+      } catch {
+        // Keep current in-memory conversations safely
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
 
   useEffect(() => {
     if (
@@ -75,18 +158,33 @@ export default function App() {
   }, [activePage, currentUser]);
 
   const handleGlobalLogout = useCallback(() => {
-    void teacherClient.logout().finally(() => {
-      setCurrentUser(null);
-      setActivePage((prev) => (prev === 'teacher' ? 'chat' : prev));
+    void signOutFirebaseQuietly().finally(() => {
+      void teacherClient.logout().finally(() => {
+        syncedUserIdRef.current = null;
+        setCurrentUser(null);
+        setConversations([]);
+        setActiveConversationId(null);
+        storageService.clearConversations();
+        setActivePage((prev) => (prev === 'teacher' ? 'chat' : prev));
+      });
     });
   }, []);
 
   const abortRef = useRef<AbortController | null>(null);
 
-  // Persist conversations locally whenever they change
+  // Persist conversations locally (for immediate UX) and debounce-sync to server + Firestore when signed in
   useEffect(() => {
     storageService.saveConversations(conversations);
-  }, [conversations]);
+    if (!currentUser || conversations.length === 0) return;
+    const timer = window.setTimeout(() => {
+      void teacherClient.saveUserConversations(conversations).catch(() => {});
+      const newest = conversations[0];
+      if (newest && newest.messages.length > 0) {
+        void saveConversationToFirestore(newest).catch(() => {});
+      }
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [conversations, currentUser]);
 
   // Persist settings locally whenever they change
   useEffect(() => {
@@ -137,8 +235,12 @@ export default function App() {
       if (activeConversationId === conversationId) {
         setActiveConversationId(null);
       }
+      if (currentUser) {
+        void teacherClient.deleteUserConversation(conversationId).catch(() => {});
+        void deleteConversationFromFirestore(conversationId).catch(() => {});
+      }
     },
-    [activeConversationId, handleStopGeneration, isGenerating],
+    [activeConversationId, currentUser, handleStopGeneration, isGenerating],
   );
 
   const handleClearHistory = useCallback(() => {
@@ -205,6 +307,9 @@ export default function App() {
                 };
               }),
             );
+          } else if (event.type === 'quota') {
+            const { type: _t, ...nextQuota } = event;
+            setQuota(nextQuota);
           } else if (event.type === 'delta') {
             accumulated += event.text;
             setConversations((prev) =>
@@ -221,6 +326,11 @@ export default function App() {
             );
           } else if (event.type === 'error') {
             hadError = true;
+            if (event.quota) {
+              setQuota(event.quota);
+            } else if (event.code === 'DAILY_LIMIT_REACHED') {
+              refreshQuota();
+            }
             setConversations((prev) =>
               prev.map((c) => {
                 if (c.id !== convId) return c;
@@ -270,7 +380,7 @@ export default function App() {
       }
       setIsGenerating(false);
     },
-    [],
+    [refreshQuota],
   );
 
   const handleSendMessage = useCallback(
@@ -436,12 +546,19 @@ export default function App() {
             ) : (
               <HomeHero
                 customLogoUrl={settings.customLogoDataUrl}
+                currentUser={currentUser}
+                quota={quota}
+                onContinueWithoutAccount={() => setInputFocusSignal((n) => n + 1)}
+                onOpenAuthModal={() => setAuthModalOpen(true)}
                 onSelectPrompt={(prompt) => void handleSendMessage(prompt, [])}
               />
             )}
 
             <InputBar
               isGenerating={isGenerating}
+              quota={quota}
+              focusSignal={inputFocusSignal}
+              onOpenAuthModal={() => setAuthModalOpen(true)}
               onSend={(text, atts) => void handleSendMessage(text, atts)}
               onStop={handleStopGeneration}
             />

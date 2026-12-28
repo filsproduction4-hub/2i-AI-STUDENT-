@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { LogIn, LogOut, ShieldCheck, UserPlus } from 'lucide-react';
+import {
+  signInWithGooglePopup,
+  signOutFirebaseQuietly,
+  syncFirebaseProfileToFirestore,
+} from '../../lib/firebase';
 import { learningClient } from '../../services/learningClient';
+import { teacherClient } from '../../services/teacherClient';
 import type { TeacherUser } from '../../types';
 
 interface StudentAuthBannerProps {
@@ -52,9 +58,37 @@ export function StudentAuthBanner({
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      const googleAuth = await signInWithGooglePopup();
+      const user = await teacherClient.loginWithFirebaseToken(
+        googleAuth.idToken,
+        googleAuth.displayName,
+      );
+      void syncFirebaseProfileToFirestore().catch(() => {});
+      onAuthChange(user);
+      setShowForm(false);
+      onCloseForm?.();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('popup-closed-by-user')) {
+        setError('Connexion Google annulée.');
+      } else if (msg.includes('unauthorized-domain')) {
+        setError('Domaine non autorisé dans Firebase Authentication.');
+      } else {
+        setError(msg || 'Connexion Google impossible.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleLogout = async () => {
     setSubmitting(true);
     try {
+      await signOutFirebaseQuietly();
       await learningClient.logout();
       onAuthChange(null);
     } finally {
@@ -185,10 +219,10 @@ export function StudentAuthBanner({
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mot de passe (min. 6 car.)"
+              placeholder="Mot de passe (min. 8 car.)"
               aria-label="Mot de passe"
               className="h-10 rounded-lg border border-white/[0.12] bg-[#061735] px-3 text-xs text-white placeholder:text-[#9FB3D1]/70 focus:border-[#FFD700]/60 focus:outline-none"
             />
@@ -200,7 +234,16 @@ export function StudentAuthBanner({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleGoogleSignIn()}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.16] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] disabled:opacity-50"
+            >
+              <span>Continuer avec Google</span>
+            </button>
+            <div className="flex flex-wrap items-center gap-2">
             {!forceOpenForm && (
               <button
                 type="button"
@@ -225,6 +268,7 @@ export function StudentAuthBanner({
                   ? 'Créer mon compte étudiant'
                   : 'Se connecter'}
             </button>
+            </div>
           </div>
         </form>
       )}

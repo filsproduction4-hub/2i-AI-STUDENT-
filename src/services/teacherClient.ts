@@ -1,8 +1,11 @@
 import type {
+  AdminUserProfile,
   AuditLogRecord,
   AuthStatus,
   BrainDiagnosticsStatus,
   BrainSearchTestResult,
+  ChatQuotaStatus,
+  Conversation,
   DocumentCategory,
   DocumentDashboardStats,
   DocumentFileType,
@@ -16,6 +19,7 @@ import type {
   TeacherDomain,
   TeacherFormulaRecord,
   TeacherKnowledgeItem,
+  TeacherRole,
   TeacherUser,
   TeacherVariableField,
 } from '../types';
@@ -116,6 +120,19 @@ export const teacherClient = {
     return res.user;
   },
 
+  async loginWithFirebaseToken(idToken: string, displayName?: string) {
+    const res = await request<{ user: TeacherUser; token: string; isNewUser: boolean }>(
+      '/api/auth/firebase-login',
+      {
+        method: 'POST',
+        body: JSON.stringify({ idToken, displayName }),
+      },
+    );
+    setAuthToken(res.token);
+    notifyAuthChanged(res.user);
+    return res.user;
+  },
+
   async logout() {
     try {
       await request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
@@ -127,6 +144,35 @@ export const teacherClient = {
 
   getMe() {
     return request<{ user: TeacherUser }>('/api/auth/me');
+  },
+
+  getChatQuota() {
+    return request<ChatQuotaStatus>('/api/chat/quota');
+  },
+
+  getUserConversations() {
+    return request<{ conversations: Conversation[] }>('/api/student/conversations');
+  },
+
+  saveUserConversations(conversations: Conversation[]) {
+    const sanitized = conversations.slice(0, 60).map((conv) => ({
+      ...conv,
+      messages: conv.messages.slice(-150).map((msg) => ({
+        ...msg,
+        attachments: msg.attachments?.map(({ previewUrl: _preview, ...rest }) => rest),
+      })),
+    }));
+    return request<{ conversations: Conversation[] }>('/api/student/conversations', {
+      method: 'PUT',
+      body: JSON.stringify({ conversations: sanitized }),
+    });
+  },
+
+  deleteUserConversation(convId: string) {
+    return request<{ ok: boolean }>(
+      `/api/student/conversations/${encodeURIComponent(convId)}`,
+      { method: 'DELETE' },
+    );
   },
 
   getDashboard() {
@@ -493,6 +539,25 @@ export const teacherClient = {
       documents: ImportedDocumentRecord[];
       history: AuditLogRecord[];
     }>(`/api/admin/teachers/${encodeURIComponent(id)}/contributions`);
+  },
+
+  getAdminUsers(q = '', role: TeacherRole | 'all' = 'all') {
+    const params = new URLSearchParams();
+    if (q.trim()) params.set('q', q.trim());
+    if (role !== 'all') params.set('role', role);
+    const qs = params.toString();
+    return request<{ users: TeacherUser[] }>(`/api/admin/users${qs ? `?${qs}` : ''}`);
+  },
+
+  getAdminUserProfile(id: string) {
+    return request<AdminUserProfile>(`/api/admin/users/${encodeURIComponent(id)}/profile`);
+  },
+
+  changeUserRole(id: string, role: 'enseignant' | 'etudiant', domainIds?: string[]) {
+    return request<{ user: TeacherUser }>(`/api/admin/users/${encodeURIComponent(id)}/role`, {
+      method: 'POST',
+      body: JSON.stringify({ role, domainIds }),
+    });
   },
 
   async addDomain(payload: { name: string; code: string; description: string }) {

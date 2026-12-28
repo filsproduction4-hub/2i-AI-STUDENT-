@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Lock, LogIn, UserPlus, X } from 'lucide-react';
+import { signInWithGooglePopup, syncFirebaseProfileToFirestore } from '../lib/firebase';
 import { learningClient } from '../services/learningClient';
 import { teacherClient } from '../services/teacherClient';
 import type { TeacherUser } from '../types';
@@ -47,6 +48,36 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Identifiants incorrects.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const googleAuth = await signInWithGooglePopup();
+      const user = await teacherClient.loginWithFirebaseToken(
+        googleAuth.idToken,
+        googleAuth.displayName,
+      );
+      void syncFirebaseProfileToFirestore().catch(() => {});
+      onAuthenticated(user);
+      onClose();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+        setError('Connexion Google annulée.');
+      } else if (msg.includes('unauthorized-domain')) {
+        setError(
+          'Ce domaine n’est pas encore autorisé dans Firebase Authentication. Ajoute-le dans la console Firebase puis réessaie.',
+        );
+      } else if (msg.includes('popup-blocked')) {
+        setError('La fenêtre Google a été bloquée par le navigateur. Autorise les fenêtres pop-up et réessaie.');
+      } else {
+        setError(msg || 'Connexion Google impossible pour le moment.');
+      }
     } finally {
       setBusy(false);
     }
@@ -136,6 +167,27 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
           </div>
         )}
 
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void handleGoogleSignIn()}
+          className="mb-4 flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.16] bg-white/[0.06] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.11] disabled:opacity-60"
+        >
+          <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"
+            />
+          </svg>
+          <span>Continuer avec Google</span>
+        </button>
+
+        <div className="mb-4 flex items-center gap-3 text-[11px] uppercase tracking-wider text-[#9FB3D1]/70">
+          <div className="h-px flex-1 bg-white/[0.1]" />
+          <span>ou par e-mail</span>
+          <div className="h-px flex-1 bg-white/[0.1]" />
+        </div>
+
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           {mode === 'register' && (
             <div>
@@ -202,7 +254,7 @@ export function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) 
         </form>
 
         <p className="mt-4 text-[11px] leading-relaxed text-[#9FB3D1]/80">
-          Le jeton de session est conservé uniquement en mémoire vive (jamais dans localStorage).
+          Ta conversation en cours est conservée lors de la connexion ou de l’inscription.
         </p>
       </div>
     </div>

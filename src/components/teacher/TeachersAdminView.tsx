@@ -4,20 +4,27 @@ import {
   Check,
   Edit3,
   FolderPlus,
+  GraduationCap,
   Power,
+  Search,
+  Shield,
   Trash2,
   UserCheck,
+  UserMinus,
   UserPlus,
+  Users,
   UserX,
   X,
 } from 'lucide-react';
 import { TeacherApiError, teacherClient } from '../../services/teacherClient';
 import type {
+  AdminUserProfile,
   AuditLogRecord,
   ImportedDocumentRecord,
   TeacherDomain,
   TeacherFormulaRecord,
   TeacherKnowledgeItem,
+  TeacherRole,
   TeacherUser,
 } from '../../types';
 
@@ -45,6 +52,13 @@ export function TeachersAdminView({
   const [password, setPassword] = useState('');
   const [selectedDomains, setSelectedDomains] = useState<string[]>(domains.map((d) => d.id));
   const [creating, setCreating] = useState(false);
+
+  // All registered users search & role management
+  const [userSearch, setUserSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState<TeacherRole | 'all'>('all');
+  const [roleBusyId, setRoleBusyId] = useState<string | null>(null);
+  const [inspectedProfile, setInspectedProfile] = useState<AdminUserProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(false);
 
   // Inspect teacher contributions
   const [inspectedUser, setInspectedUser] = useState<TeacherUser | null>(null);
@@ -83,11 +97,11 @@ export function TeachersAdminView({
     }
   }, [domains, targetDomainId]);
 
-  const load = async () => {
+  const load = async (search = userSearch, role = roleFilter) => {
     setLoading(true);
     try {
-      const res = await teacherClient.getTeachers();
-      setTeachers(res.teachers);
+      const res = await teacherClient.getAdminUsers(search, role);
+      setTeachers(res.users);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de chargement.');
     } finally {
@@ -96,8 +110,11 @@ export function TeachersAdminView({
   };
 
   useEffect(() => {
-    void load();
-  }, []);
+    const timer = window.setTimeout(() => {
+      void load(userSearch, roleFilter);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [userSearch, roleFilter]);
 
   const toggleDomain = (id: string) => {
     setSelectedDomains((prev) =>
@@ -156,6 +173,47 @@ export function TeachersAdminView({
       setContrib(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Impossible de charger les contributions.');
+    }
+  };
+
+  const handleInspectProfile = async (user: TeacherUser) => {
+    setLoadingProfile(true);
+    setInspectedProfile(null);
+    setError(null);
+    try {
+      const profile = await teacherClient.getAdminUserProfile(user.id);
+      setInspectedProfile(profile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossible de charger ce profil.');
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
+
+  const handleChangeRole = async (user: TeacherUser, nextRole: 'enseignant' | 'etudiant') => {
+    setError(null);
+    setRoleBusyId(user.id);
+    try {
+      const res = await teacherClient.changeUserRole(
+        user.id,
+        nextRole,
+        nextRole === 'enseignant' ? domains.filter((d) => d.active !== false).map((d) => d.id) : undefined,
+      );
+      setTeachers((prev) =>
+        prev.map((item) => (item.id === user.id ? { ...item, ...res.user } : item)),
+      );
+      if (inspectedProfile?.user.id === user.id) {
+        setInspectedProfile((prev) => (prev ? { ...prev, user: res.user } : null));
+      }
+      onNotice(
+        nextRole === 'enseignant'
+          ? `${res.user.fullName} dispose maintenant du rôle enseignant.`
+          : `Le rôle enseignant a été retiré à ${res.user.fullName} (retour en compte étudiant).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossible de modifier ce rôle.');
+    } finally {
+      setRoleBusyId(null);
     }
   };
 
@@ -363,62 +421,218 @@ export function TeachersAdminView({
         </button>
       </div>
 
-      {/* List of accounts */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-white">Comptes enregistrés ({teachers.length})</h3>
+      {/* List of ALL registered users with search, role filter & promotion/demotion */}
+      <div className="space-y-4 rounded-2xl border border-white/[0.1] bg-[#0B2348] p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#FFD700]">
+            <Users className="h-4 w-4" aria-hidden="true" />
+            <span>Utilisateurs inscrits &amp; gestion des rôles ({teachers.length})</span>
+          </div>
+          <p className="text-[11px] text-[#9FB3D1]">
+            Les visiteurs sans compte ne peuvent pas être nommés enseignants.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="relative sm:col-span-7">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#9FB3D1]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={userSearch}
+              onChange={(e) => setUserSearch(e.target.value)}
+              placeholder="Rechercher par nom ou adresse e-mail…"
+              aria-label="Rechercher un utilisateur inscrit"
+              className={`${inputCls} pl-9`}
+            />
+          </div>
+          <select
+            aria-label="Filtrer par rôle"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as TeacherRole | 'all')}
+            className={`${inputCls} sm:col-span-5`}
+          >
+            <option value="all" className="bg-[#061735]">Tous les rôles</option>
+            <option value="etudiant" className="bg-[#061735]">Étudiants</option>
+            <option value="enseignant" className="bg-[#061735]">Enseignants</option>
+            <option value="admin_principal" className="bg-[#061735]">Administrateur principal</option>
+          </select>
+        </div>
+
         {loading ? (
-          <div className="h-24 animate-pulse rounded-2xl bg-[#0B2348]/70" />
+          <div className="h-24 animate-pulse rounded-2xl bg-[#061735]/70" />
+        ) : teachers.length === 0 ? (
+          <div className="rounded-xl border border-white/[0.08] bg-[#061735]/60 px-4 py-6 text-center text-xs text-[#9FB3D1]">
+            Aucun utilisateur inscrit ne correspond à cette recherche.
+          </div>
         ) : (
-          teachers.map((t) => (
-            <div
-              key={t.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.1] bg-[#0B2348] p-4"
-            >
-              <div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <span className="text-sm font-semibold text-white">{t.fullName}</span>
-                  <span className="text-xs text-[#FFD700]">
-                    {t.role === 'admin_principal' ? 'Administrateur' : 'Enseignant'}
-                  </span>
-                  <span
-                    className={`text-xs ${t.active ? 'text-emerald-300' : 'text-red-300'}`}
-                  >
-                    {t.active ? 'Actif' : 'Désactivé'}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-[#9FB3D1]">{t.email}</p>
-                <p className="mt-1 text-[11px] text-[#9FB3D1]">
-                  Contributions : {t.contributionsCount ?? 0} · Validées : {t.validatedCount ?? 0} ·
-                  Domaines : {t.domainIds.join(', ') || 'aucun'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => void handleInspect(t)}
-                  className="min-h-[40px] rounded-xl border border-white/[0.14] bg-[#061735] px-3 text-xs text-white hover:border-[#FFD700]/40"
+          <div className="space-y-3">
+            {teachers.map((t) => {
+              const isPrimaryAdmin = t.role === 'admin_principal';
+              const isTeacher = t.role === 'enseignant';
+              const isStudent = t.role === 'etudiant';
+              const isBusyRole = roleBusyId === t.id;
+              return (
+                <div
+                  key={t.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.1] bg-[#061735]/80 p-4"
                 >
-                  Contributions
-                </button>
-                {t.role !== 'admin_principal' && (
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleActive(t)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium ${
-                      t.active
-                        ? 'border-red-400/30 text-red-200 hover:bg-red-500/10'
-                        : 'border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/10'
-                    }`}
-                  >
-                    {t.active ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
-                    <span>{t.active ? 'Désactiver' : 'Réactiver'}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          ))
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <span className="text-sm font-semibold text-white">{t.fullName}</span>
+                      <span
+                        className={`text-xs font-medium ${
+                          isPrimaryAdmin
+                            ? 'text-[#FFD700]'
+                            : isTeacher
+                              ? 'text-sky-300'
+                              : 'text-[#C3D1E6]'
+                        }`}
+                      >
+                        {isPrimaryAdmin
+                          ? 'Administrateur principal'
+                          : isTeacher
+                            ? 'Enseignant'
+                            : 'Étudiant'}
+                      </span>
+                      {t.authProvider === 'google' && (
+                        <span className="text-[11px] text-[#9FB3D1]">· Google</span>
+                      )}
+                      <span
+                        className={`text-xs ${t.active ? 'text-emerald-300' : 'text-red-300'}`}
+                      >
+                        · {t.active ? 'Actif' : 'Désactivé'}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-[#9FB3D1]">{t.email}</p>
+                    <p className="mt-1 text-[11px] text-[#9FB3D1]">
+                      Contributions : {t.contributionsCount ?? 0} · Validées : {t.validatedCount ?? 0}
+                      {isTeacher ? ` · Domaines : ${t.domainIds.join(', ') || 'aucun'}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleInspectProfile(t)}
+                      className="min-h-[38px] rounded-xl border border-white/[0.14] bg-[#0B2348] px-3 text-xs text-white hover:border-[#FFD700]/40"
+                    >
+                      Profil
+                    </button>
+                    {(isTeacher || isPrimaryAdmin) && (
+                      <button
+                        type="button"
+                        onClick={() => void handleInspect(t)}
+                        className="min-h-[38px] rounded-xl border border-white/[0.14] bg-[#0B2348] px-3 text-xs text-white hover:border-[#FFD700]/40"
+                      >
+                        Contributions
+                      </button>
+                    )}
+                    {isStudent && (
+                      <button
+                        type="button"
+                        disabled={isBusyRole}
+                        onClick={() => void handleChangeRole(t, 'enseignant')}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#FFD700]/45 bg-[#FFD700]/10 px-3 text-xs font-semibold text-[#FFD700] hover:bg-[#FFD700]/20 disabled:opacity-50"
+                      >
+                        <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Nommer enseignant</span>
+                      </button>
+                    )}
+                    {isTeacher && (
+                      <button
+                        type="button"
+                        disabled={isBusyRole}
+                        onClick={() => void handleChangeRole(t, 'etudiant')}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 text-xs font-medium text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                      >
+                        <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Retirer le rôle enseignant</span>
+                      </button>
+                    )}
+                    {isPrimaryAdmin ? (
+                      <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#FFD700]/30 bg-[#0B2348] px-3 text-xs text-[#FFD700]">
+                        <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Protégé</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleActive(t)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium ${
+                          t.active
+                            ? 'border-red-400/30 text-red-200 hover:bg-red-500/10'
+                            : 'border-emerald-400/30 text-emerald-200 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        {t.active ? <UserX className="h-3.5 w-3.5" /> : <UserCheck className="h-3.5 w-3.5" />}
+                        <span>{t.active ? 'Désactiver' : 'Réactiver'}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
+
+      {/* User profile inspector */}
+      {(loadingProfile || inspectedProfile) && (
+        <div className="space-y-3 rounded-2xl border border-sky-400/30 bg-[#0B2348] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-sm font-semibold text-white">
+              Profil de {inspectedProfile?.user.fullName ?? '…'}
+            </h4>
+            <button
+              type="button"
+              onClick={() => setInspectedProfile(null)}
+              className="text-xs text-[#9FB3D1] hover:text-white"
+            >
+              Fermer
+            </button>
+          </div>
+          {loadingProfile || !inspectedProfile ? (
+            <p className="text-xs text-[#9FB3D1]">Chargement du profil…</p>
+          ) : (
+            <div className="space-y-3 text-xs text-[#C3D1E6]">
+              <p>
+                {inspectedProfile.user.email} · Rôle :{' '}
+                <strong className="text-white">{inspectedProfile.user.role}</strong> · Connexion :{' '}
+                {inspectedProfile.user.authProvider === 'google' ? 'Google' : 'E-mail / mot de passe'} ·
+                Inscrit le {new Date(inspectedProfile.user.createdAt).toLocaleDateString('fr-FR')}
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="rounded-lg border border-white/[0.08] bg-[#061735] p-2.5">
+                  <div className="text-[11px] text-[#9FB3D1]">Exercices</div>
+                  <div className="text-sm font-semibold text-white tabular-nums">
+                    {inspectedProfile.stats.exercisesCount}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-white/[0.08] bg-[#061735] p-2.5">
+                  <div className="text-[11px] text-[#9FB3D1]">Examens</div>
+                  <div className="text-sm font-semibold text-white tabular-nums">
+                    {inspectedProfile.stats.examAttemptsCount}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-white/[0.08] bg-[#061735] p-2.5">
+                  <div className="text-[11px] text-[#9FB3D1]">Fiches / Docs</div>
+                  <div className="text-sm font-semibold text-white tabular-nums">
+                    {inspectedProfile.stats.contributionsCount} / {inspectedProfile.stats.documentsCount}
+                  </div>
+                </div>
+                <div className="rounded-lg border border-white/[0.08] bg-[#061735] p-2.5">
+                  <div className="text-[11px] text-[#9FB3D1]">Conversations</div>
+                  <div className="text-sm font-semibold text-white tabular-nums">
+                    {inspectedProfile.stats.savedConversationsCount}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Contributions inspector */}
       {inspectedUser && (

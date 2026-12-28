@@ -27,6 +27,8 @@ export interface UserRecord {
   domainIds: string[];
   active: boolean;
   bio?: string;
+  authProvider?: 'local' | 'google';
+  firebaseUid?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -39,9 +41,44 @@ export interface PublicUser {
   domainIds: string[];
   active: boolean;
   bio?: string;
+  authProvider?: 'local' | 'google';
   createdAt: string;
   updatedAt: string;
   canAccessAdminPanel?: boolean;
+}
+
+export interface GuestUsageRecord {
+  date: string; // YYYY-MM-DD UTC
+  count: number;
+}
+
+export interface StoredConversationMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: number;
+  attachments?: Array<{
+    id: string;
+    name: string;
+    mimeType: string;
+    size: number;
+  }>;
+  coverage?: string;
+  detectedDomain?: string | null;
+  searchMode?: string;
+  citations?: unknown[];
+  missingAspects?: string[];
+  usedAttachmentAnalysis?: boolean;
+  error?: string;
+  isError?: boolean;
+}
+
+export interface StoredConversation {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  messages: StoredConversationMessage[];
 }
 
 export interface SessionRecord {
@@ -687,6 +724,8 @@ export interface TeacherStoreData {
   studentFavorites?: StudentFavoriteRecord[];
   studentCalendarEvents?: StudentCalendarEventRecord[];
   studentTasks?: StudentTaskRecord[];
+  guestUsage?: Record<string, GuestUsageRecord>;
+  savedConversations?: Record<string, StoredConversation[]>;
 }
 
 // --- Step 9: Personal Workspace Types ---

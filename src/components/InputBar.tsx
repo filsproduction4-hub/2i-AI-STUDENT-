@@ -10,13 +10,14 @@ import {
   ArrowUp,
   FileText,
   Image as ImageIcon,
+  LogIn,
   Mic,
   MicOff,
   Paperclip,
   Square,
   X,
 } from 'lucide-react';
-import type { Attachment } from '../types';
+import type { Attachment, ChatQuotaStatus } from '../types';
 import {
   fileToAttachment,
   formatFileSize,
@@ -25,6 +26,9 @@ import {
 
 interface InputBarProps {
   isGenerating: boolean;
+  quota?: ChatQuotaStatus | null;
+  focusSignal?: number;
+  onOpenAuthModal?: () => void;
   onSend: (text: string, attachments: Attachment[]) => void;
   onStop: () => void;
 }
@@ -64,7 +68,14 @@ function getSpeechRecognition(): SpeechRecognitionConstructor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-export function InputBar({ isGenerating, onSend, onStop }: InputBarProps) {
+export function InputBar({
+  isGenerating,
+  quota,
+  focusSignal,
+  onOpenAuthModal,
+  onSend,
+  onStop,
+}: InputBarProps) {
   const [text, setText] = useState('');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [isRecording, setIsRecording] = useState(false);
@@ -83,6 +94,12 @@ export function InputBar({ isGenerating, onSend, onStop }: InputBarProps) {
   }, [text]);
 
   useEffect(() => {
+    if (focusSignal && textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, [focusSignal]);
+
+  useEffect(() => {
     return () => {
       recognitionRef.current?.stop();
     };
@@ -95,9 +112,15 @@ export function InputBar({ isGenerating, onSend, onStop }: InputBarProps) {
     }, 4500);
   };
 
-  const canSend = (text.trim().length > 0 || attachments.length > 0) && !isGenerating;
+  const isQuotaBlocked = Boolean(quota && !quota.authenticated && quota.blocked);
+  const canSend =
+    (text.trim().length > 0 || attachments.length > 0) && !isGenerating && !isQuotaBlocked;
 
   const handleSubmit = () => {
+    if (isQuotaBlocked) {
+      onOpenAuthModal?.();
+      return;
+    }
     if (!canSend) return;
     if (isRecording) {
       recognitionRef.current?.stop();
@@ -263,6 +286,47 @@ export function InputBar({ isGenerating, onSend, onStop }: InputBarProps) {
           </div>
         )}
 
+        {/* Guest daily limit reached banner */}
+        {isQuotaBlocked && (
+          <div
+            role="alert"
+            className="mb-2.5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#FFD700]/40 bg-[#0B2348] px-4 py-3 text-xs text-[#E2EAF6]"
+          >
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-[#FFD700]">
+                Limite quotidienne atteinte ({quota?.limit ?? 20} / {quota?.limit ?? 20})
+              </p>
+              <p className="mt-0.5 text-[#9FB3D1]">
+                Tu as utilisé tes {quota?.limit ?? 20} questions gratuites aujourd’hui. Crée un compte pour poser des questions illimitées et conserver ton historique. Le reste de l’application reste accessible.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl bg-[#FFD700] px-3.5 text-xs font-semibold text-[#061735] transition-colors hover:bg-[#FFE44D]"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Créer un compte / Connexion</span>
+            </button>
+          </div>
+        )}
+
+        {/* Subtle daily quota indicator for guests only */}
+        {quota && !quota.authenticated && !isQuotaBlocked && quota.remaining !== null && quota.limit !== null && (
+          <div className="mb-1.5 flex items-center justify-between px-2 text-[11px] text-[#9FB3D1]">
+            <span className="tabular-nums">
+              {quota.remaining} / {quota.limit} {quota.remaining <= 1 ? 'question restante' : 'questions restantes'} aujourd’hui
+            </span>
+            <button
+              type="button"
+              onClick={onOpenAuthModal}
+              className="font-medium text-[#FFD700] transition-colors hover:text-[#FFE44D]"
+            >
+              Questions illimitées avec un compte
+            </button>
+          </div>
+        )}
+
         {/* Main rounded composer */}
         <div className="flex items-end gap-1.5 rounded-[26px] border border-white/[0.12] bg-[#0B2348] p-1.5 shadow-xl shadow-black/25 transition-colors focus-within:border-[#FFD700]/55 sm:gap-2 sm:p-2">
           <input
@@ -291,13 +355,18 @@ export function InputBar({ isGenerating, onSend, onStop }: InputBarProps) {
             ref={textareaRef}
             rows={1}
             value={text}
+            disabled={isQuotaBlocked}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={
-              isRecording ? 'Écoute en cours… parle maintenant' : 'Pose ta question…'
+              isQuotaBlocked
+                ? 'Crée un compte ou connecte-toi pour poser de nouvelles questions…'
+                : isRecording
+                  ? 'Écoute en cours… parle maintenant'
+                  : 'Pose ta question…'
             }
             aria-label="Champ de saisie de question"
-            className="scrollbar-navy max-h-[168px] min-h-[44px] flex-1 resize-none bg-transparent py-2.5 text-[15px] leading-snug text-white placeholder:text-[#9FB3D1]/75 focus:outline-none"
+            className="scrollbar-navy max-h-[168px] min-h-[44px] flex-1 resize-none bg-transparent py-2.5 text-[15px] leading-snug text-white placeholder:text-[#9FB3D1]/75 focus:outline-none disabled:opacity-60"
           />
 
           {/* Microphone button */}

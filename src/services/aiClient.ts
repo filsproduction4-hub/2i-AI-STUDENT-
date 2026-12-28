@@ -1,4 +1,5 @@
-import type { AiProvider, AiStreamEvent, SendMessageParams } from '../types';
+import type { AiProvider, AiStreamEvent, ChatQuotaStatus, SendMessageParams } from '../types';
+import { getAuthToken } from './teacherClient';
 
 /**
  * Resolves the API base URL.
@@ -43,6 +44,18 @@ function parseSseBlock(block: string): AiStreamEvent | null {
           ? (parsed.missingAspects as string[])
           : undefined,
         usedAttachmentAnalysis: Boolean(parsed.usedAttachmentAnalysis),
+      };
+    }
+    if (parsed.type === 'quota') {
+      return {
+        type: 'quota',
+        authenticated: Boolean(parsed.authenticated),
+        unlimited: Boolean(parsed.unlimited),
+        limit: typeof parsed.limit === 'number' ? parsed.limit : null,
+        used: typeof parsed.used === 'number' ? parsed.used : 0,
+        remaining: typeof parsed.remaining === 'number' ? parsed.remaining : null,
+        resetDate: typeof parsed.resetDate === 'string' ? parsed.resetDate : '',
+        blocked: Boolean(parsed.blocked),
       };
     }
     if (parsed.type === 'delta' && typeof parsed.text === 'string') {
@@ -101,11 +114,16 @@ class GeminiBackendProvider implements AiProvider {
 
     let response: Response;
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      const authToken = getAuthToken();
+      if (authToken) {
+        headers.Authorization = `Bearer ${authToken}`;
+      }
       response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           message: params.message,
           history: params.history,
@@ -149,15 +167,21 @@ class GeminiBackendProvider implements AiProvider {
       params.signal?.removeEventListener('abort', onExternalAbort);
       let message = 'Une erreur serveur est survenue. Réessaie dans un instant.';
       let code = `HTTP_${response.status}`;
+      let quota: ChatQuotaStatus | undefined;
       try {
-        const errorJson = (await response.json()) as { code?: string; message?: string };
+        const errorJson = (await response.json()) as {
+          code?: string;
+          message?: string;
+          quota?: ChatQuotaStatus;
+        };
         if (errorJson.message) message = errorJson.message;
         if (errorJson.code) code = errorJson.code;
+        if (errorJson.quota) quota = errorJson.quota;
       } catch {
         // Keep fallback French message
       }
       console.error('[2i-client] Erreur HTTP', response.status, code, message);
-      onEvent({ type: 'error', code, message });
+      onEvent({ type: 'error', code, message, quota });
       return;
     }
 

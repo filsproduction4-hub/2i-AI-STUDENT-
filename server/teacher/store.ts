@@ -71,7 +71,15 @@ import type {
   StudentFavoriteRecord,
   StudentCalendarEventRecord,
   StudentTaskRecord,
+  StoredConversation,
+  UserRole,
 } from './types.ts';
+
+export const GUEST_DAILY_QUESTION_LIMIT = 20;
+
+export function getUtcDateKey(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -200,6 +208,8 @@ function createEmptyStore(): TeacherStoreData {
     studentFavorites: [],
     studentCalendarEvents: [],
     studentTasks: [],
+    guestUsage: {},
+    savedConversations: {},
   };
 }
 
@@ -261,6 +271,16 @@ function loadStoreFromDisk(): TeacherStoreData {
       studentFavorites: Array.isArray(parsed.studentFavorites) ? parsed.studentFavorites : [],
       studentCalendarEvents: Array.isArray(parsed.studentCalendarEvents) ? parsed.studentCalendarEvents : [],
       studentTasks: Array.isArray(parsed.studentTasks) ? parsed.studentTasks : [],
+      guestUsage:
+        parsed.guestUsage && typeof parsed.guestUsage === 'object' && !Array.isArray(parsed.guestUsage)
+          ? parsed.guestUsage
+          : {},
+      savedConversations:
+        parsed.savedConversations &&
+        typeof parsed.savedConversations === 'object' &&
+        !Array.isArray(parsed.savedConversations)
+          ? parsed.savedConversations
+          : {},
     };
   } catch (err) {
     console.error('[2i-store] Erreur de lecture du fichier store, réinitialisation sûre:', err);
@@ -4022,6 +4042,301 @@ class PersistentTeacherStore implements KnowledgeRepository {
     const before = this.data.studentTasks!.length;
     this.data.studentTasks = this.data.studentTasks!.filter((t) => !(t.id === taskId && t.studentId === studentId));
     if (this.data.studentTasks!.length === before) return false;
+    this.persist();
+    return true;
+  }
+
+  // --- Optional Auth: Google (Firebase verified ID token) ---
+  findOrCreateFirebaseUser(input: {
+    email: string;
+    fullName: string;
+    uid: string;
+  }): { user: PublicUser; token: string; isNewUser: boolean } {
+    const cleanEmail = input.email.trim().toLowerCase();
+    const existing = this.data.users.find((u) => u.email === cleanEmail);
+    const now = new Date().toISOString();
+
+    if (existing) {
+      if (!existing.active) {
+        throw new Error('ACCOUNT_DISABLED');
+      }
+      let changed = false;
+      if (!existing.firebaseUid) {
+        existing.firebaseUid = input.uid;
+        changed = true;
+      }
+      if (!existing.authProvider) {
+        existing.authProvider = 'google';
+        changed = true;
+      }
+      if (isAuthorizedAdminEmail(cleanEmail) && existing.role !== 'admin_principal') {
+        existing.role = 'admin_principal';
+        changed = true;
+      }
+      if (changed) {
+        existing.updatedAt = now;
+        this.persist();
+      }
+      const token = this.createSession(existing.id);
+      this.addAuditLog({
+        actorId: existing.id,
+        actorName: existing.fullName,
+        actorRole: existing.role,
+        action: 'login_google',
+        targetType: 'auth',
+        targetId: existing.id,
+        targetLabel: existing.email,
+      });
+      return { user: toPublicUser(existing), token, isNewUser: false };
+    }
+
+    const isAdminEmail = isAuthorizedAdminEmail(cleanEmail);
+    const newUser: UserRecord = {
+      id: genId(isAdminEmail ? 'usr' : 'stu'),
+      email: cleanEmail,
+      fullName: input.fullName.trim().slice(0, 120) || cleanEmail.split('@')[0],
+      // New accounts via Google are ALWAYS students (unless strictly matching PRIMARY_ADMIN_EMAIL)
+      role: isAdminEmail ? 'admin_principal' : 'etudiant',
+      passwordHash: '', // Managed externally by Firebase Google Auth
+      domainIds: this.data.domains.map((d) => d.id),
+      active: true,
+      bio: isAdminEmail
+        ? 'Administrateur principal de 2i AI Student'
+        : 'Compte étudiant 2i AI Student (Google)',
+      authProvider: 'google',
+      firebaseUid: input.uid,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.data.users.push(newUser);
+    const token = this.createSession(newUser.id);
+    this.addAuditLog({
+      actorId: newUser.id,
+      actorName: newUser.fullName,
+      actorRole: newUser.role,
+      action: 'student_registered_google',
+      targetType: 'auth',
+      targetId: newUser.id,
+      targetLabel: newUser.email,
+      details: 'Création de compte via Google (Firebase Auth).',
+    });
+    return { user: toPublicUser(newUser), token, isNewUser: true };
+  }
+
+  // --- Server-enforced Guest Daily Question Quota ---
+  private ensureGuestUsageMap(): Record<string, { date: string; count: number }> {
+    if (!this.data.guestUsage || typeof this.data.guestUsage !== 'object') {
+      this.data.guestUsage = {};
+    }
+    return this.data.guestUsage;
+  }
+
+  getGuestQuota(
+    guestKey: string,
+    dateOverride?: string,
+  ): {
+    limit: number;
+    used: number;
+    remaining: number;
+    resetDate: string;
+    blocked: boolean;
+  } {
+    const usage = this.ensureGuestUsageMap();
+    const today = dateOverride ?? getUtcDateKey();
+    const record = usage[guestKey];
+    const used = record && record.date === today ? Math.max(0, record.count) : 0;
+    const remaining = Math.max(0, GUEST_DAILY_QUESTION_LIMIT - used);
+    return {
+      limit: GUEST_DAILY_QUESTION_LIMIT,
+      used,
+      remaining,
+      resetDate: today,
+      blocked: remaining <= 0,
+    };
+  }
+
+  consumeGuestQuestion(
+    guestKey: string,
+    dateOverride?: string,
+  ): {
+    allowed: boolean;
+    limit: number;
+    used: number;
+    remaining: number;
+    resetDate: string;
+  } {
+    const usage = this.ensureGuestUsageMap();
+    const today = dateOverride ?? getUtcDateKey();
+
+    // Opportunistically prune old dates (>2 days) to keep JSON small
+    const cutoff = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    for (const key of Object.keys(usage)) {
+      if (usage[key].date < cutoff) {
+        delete usage[key];
+      }
+    }
+
+    const current = usage[guestKey];
+    const currentUsed = current && current.date === today ? Math.max(0, current.count) : 0;
+
+    if (currentUsed >= GUEST_DAILY_QUESTION_LIMIT) {
+      return {
+        allowed: false,
+        limit: GUEST_DAILY_QUESTION_LIMIT,
+        used: currentUsed,
+        remaining: 0,
+        resetDate: today,
+      };
+    }
+
+    const nextUsed = currentUsed + 1;
+    usage[guestKey] = { date: today, count: nextUsed };
+    this.persist();
+
+    return {
+      allowed: true,
+      limit: GUEST_DAILY_QUESTION_LIMIT,
+      used: nextUsed,
+      remaining: Math.max(0, GUEST_DAILY_QUESTION_LIMIT - nextUsed),
+      resetDate: today,
+    };
+  }
+
+  // --- Admin User Management & Role Promotion/Demotion ---
+  listAllUsers(query?: string, roleFilter?: UserRole | 'all'): PublicUser[] {
+    const q = (query ?? '').trim().toLowerCase();
+    return this.data.users
+      .map(toPublicUser)
+      .filter((u) => {
+        if (roleFilter && roleFilter !== 'all' && u.role !== roleFilter) return false;
+        if (!q) return true;
+        return (
+          u.fullName.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  getUserProfileSummary(userId: string): {
+    user: PublicUser;
+    stats: {
+      contributionsCount: number;
+      validatedCount: number;
+      documentsCount: number;
+      exercisesCount: number;
+      examAttemptsCount: number;
+      savedConversationsCount: number;
+      classesCount: number;
+    };
+    recentAudit: AuditLogRecord[];
+  } | null {
+    const raw = this.data.users.find((u) => u.id === userId);
+    if (!raw) return null;
+    const user = toPublicUser(raw);
+    const savedMap = this.data.savedConversations ?? {};
+    return {
+      user,
+      stats: {
+        contributionsCount: this.data.knowledgeItems.filter((k) => k.authorId === userId).length,
+        validatedCount: this.data.knowledgeItems.filter(
+          (k) => k.authorId === userId && k.status === 'valide',
+        ).length,
+        documentsCount: this.data.documents.filter((d) => d.authorId === userId).length,
+        exercisesCount: (this.data.studentAttempts ?? []).filter((a) => a.studentId === userId).length,
+        examAttemptsCount: (this.data.examAttempts ?? []).filter((a) => a.studentId === userId).length,
+        savedConversationsCount: Array.isArray(savedMap[userId]) ? savedMap[userId].length : 0,
+        classesCount: (this.data.classMemberships ?? []).filter(
+          (m) => m.studentId === userId && m.status === 'active',
+        ).length,
+      },
+      recentAudit: this.data.auditLogs
+        .filter((l) => l.actorId === userId || l.targetId === userId)
+        .slice(0, 10),
+    };
+  }
+
+  changeUserRole(
+    actor: PublicUser,
+    userId: string,
+    nextRole: 'enseignant' | 'etudiant',
+    domainIds?: string[],
+  ): PublicUser {
+    if (!isAuthorizedAdmin(actor)) {
+      throw new Error('ADMIN_ONLY');
+    }
+    const user = this.data.users.find((u) => u.id === userId);
+    if (!user) {
+      throw new Error('USER_NOT_FOUND');
+    }
+    if (isAuthorizedAdmin(user) || isAuthorizedAdminEmail(user.email)) {
+      throw new Error('CANNOT_MODIFY_PRIMARY_ADMIN');
+    }
+    const previousRole = user.role;
+    user.role = nextRole;
+    if (Array.isArray(domainIds)) {
+      user.domainIds = domainIds.filter((id) => this.data.domains.some((d) => d.id === id));
+    } else if (nextRole === 'enseignant' && user.domainIds.length === 0) {
+      user.domainIds = this.data.domains.map((d) => d.id);
+    }
+    user.updatedAt = new Date().toISOString();
+    this.persist();
+
+    this.addAuditLog({
+      actorId: actor.id,
+      actorName: actor.fullName,
+      actorRole: actor.role,
+      action: nextRole === 'enseignant' ? 'user_role_promoted' : 'user_role_demoted',
+      targetType: 'teacher',
+      targetId: user.id,
+      targetLabel: `${user.fullName} (${user.email})`,
+      details: `Rôle modifié : ${previousRole} → ${nextRole}. Domaines : ${user.domainIds.join(', ') || 'aucun'}.`,
+    });
+    return toPublicUser(user);
+  }
+
+  // --- Cross-Device Saved Conversations for Authenticated Users ---
+  private ensureSavedConversationsMap(): Record<string, StoredConversation[]> {
+    if (!this.data.savedConversations || typeof this.data.savedConversations !== 'object') {
+      this.data.savedConversations = {};
+    }
+    return this.data.savedConversations;
+  }
+
+  getUserConversations(userId: string): StoredConversation[] {
+    const map = this.ensureSavedConversationsMap();
+    const list = Array.isArray(map[userId]) ? map[userId] : [];
+    return [...list].sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  saveUserConversations(userId: string, incoming: StoredConversation[]): StoredConversation[] {
+    const map = this.ensureSavedConversationsMap();
+    const existing = Array.isArray(map[userId]) ? map[userId] : [];
+    const byId = new Map<string, StoredConversation>();
+    for (const c of existing) {
+      byId.set(c.id, c);
+    }
+    for (const c of incoming) {
+      const prev = byId.get(c.id);
+      if (!prev || c.updatedAt >= prev.updatedAt) {
+        byId.set(c.id, c);
+      }
+    }
+    const merged = Array.from(byId.values())
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 60);
+    map[userId] = merged;
+    this.persist();
+    return merged;
+  }
+
+  deleteUserConversation(userId: string, convId: string): boolean {
+    const map = this.ensureSavedConversationsMap();
+    const existing = Array.isArray(map[userId]) ? map[userId] : [];
+    const filtered = existing.filter((c) => c.id !== convId);
+    if (filtered.length === existing.length) return false;
+    map[userId] = filtered;
     this.persist();
     return true;
   }

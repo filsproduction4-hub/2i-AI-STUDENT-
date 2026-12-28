@@ -34,6 +34,7 @@ export function toPublicUser(user: UserRecord): PublicUser {
     domainIds: user.domainIds,
     active: user.active,
     bio: user.bio,
+    authProvider: user.authProvider ?? 'local',
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     canAccessAdminPanel: effectiveAdmin,
