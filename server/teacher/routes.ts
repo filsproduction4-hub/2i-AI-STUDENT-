@@ -56,8 +56,13 @@ const __routesDirname = path.dirname(__routesFilename);
 
 function getFirebaseProjectId(): string | null {
   try {
-    const configPath = path.resolve(__routesDirname, '..', '..', 'firebase-applet-config.json');
-    if (!fs.existsSync(configPath)) return process.env.FIREBASE_PROJECT_ID?.trim() || null;
+    const candidates = [
+      path.resolve(__routesDirname, '..', '..', 'firebase-applet-config.json'),
+      path.resolve(__routesDirname, 'firebase-applet-config.json'),
+      path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    ];
+    const configPath = candidates.find((candidate) => fs.existsSync(candidate));
+    if (!configPath) return process.env.FIREBASE_PROJECT_ID?.trim() || null;
     const raw = JSON.parse(fs.readFileSync(configPath, 'utf8')) as { projectId?: string };
     return raw.projectId?.trim() || process.env.FIREBASE_PROJECT_ID?.trim() || null;
   } catch {

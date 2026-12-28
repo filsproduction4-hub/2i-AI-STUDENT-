@@ -249,6 +249,18 @@
       "userId": "usr-1798390694120-c3f6bf",
       "createdAt": "2026-12-28T10:04:58.870Z",
       "expiresAt": "2026-12-29T10:04:58.870Z"
+    },
+    {
+      "tokenHash": "ffdf131c160f30078d6867e710659671b5ad329f6d08aae144cf4b8c5e212fd7",
+      "userId": "usr-1798390694120-c3f6bf",
+      "createdAt": "2026-12-28T10:20:51.876Z",
+      "expiresAt": "2026-12-29T10:20:51.876Z"
+    },
+    {
+      "tokenHash": "2c566237c8487f7fa4a6f3475851f3e511c6c5953babaf3329354eff3702d8d1",
+      "userId": "usr-1798390694120-c3f6bf",
+      "createdAt": "2026-12-28T10:21:36.662Z",
+      "expiresAt": "2026-12-29T10:21:36.662Z"
     }
   ],
   "knowledgeItems": [
@@ -299,7 +311,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.343Z",
       "publishedAt": "2026-12-27T18:11:10.343Z",
-      "indexedAt": "2026-12-28T10:07:49.618Z"
+      "indexedAt": "2026-12-28T10:20:36.581Z"
     },
     {
       "id": "knw-1798395070334-0ec4da",
@@ -348,7 +360,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.336Z",
       "publishedAt": "2026-12-27T18:11:10.336Z",
-      "indexedAt": "2026-12-28T10:07:49.618Z"
+      "indexedAt": "2026-12-28T10:20:36.582Z"
     },
     {
       "id": "knw-1798395070327-98a428",
@@ -397,7 +409,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.330Z",
       "publishedAt": "2026-12-27T18:11:10.330Z",
-      "indexedAt": "2026-12-28T10:07:49.619Z"
+      "indexedAt": "2026-12-28T10:20:36.582Z"
     },
     {
       "id": "knw-1798395070318-41a75a",
@@ -446,7 +458,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.321Z",
       "publishedAt": "2026-12-27T18:11:10.321Z",
-      "indexedAt": "2026-12-28T10:07:49.619Z"
+      "indexedAt": "2026-12-28T10:20:36.582Z"
     },
     {
       "id": "knw-1798395070308-550b98",
@@ -495,7 +507,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.312Z",
       "publishedAt": "2026-12-27T18:11:10.312Z",
-      "indexedAt": "2026-12-28T10:07:49.619Z"
+      "indexedAt": "2026-12-28T10:20:36.582Z"
     },
     {
       "id": "knw-1798395070296-dd7c0b",
@@ -622,7 +634,7 @@
       "moderatorId": "usr-1798390694120-c3f6bf",
       "publishedAt": "2026-12-27T17:04:10.180Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.619Z"
+      "indexedAt": "2026-12-28T10:20:36.582Z"
     },
     {
       "id": "knw-bnk-001",
@@ -727,7 +739,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.619Z"
+      "indexedAt": "2026-12-28T10:20:36.583Z"
     },
     {
       "id": "knw-bnk-003",
@@ -836,7 +848,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.620Z"
+      "indexedAt": "2026-12-28T10:20:36.583Z"
     },
     {
       "id": "knw-bnk-002",
@@ -936,7 +948,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.620Z"
+      "indexedAt": "2026-12-28T10:20:36.583Z"
     },
     {
       "id": "knw-fin-001",
@@ -1039,7 +1051,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.620Z"
+      "indexedAt": "2026-12-28T10:20:36.584Z"
     },
     {
       "id": "knw-fin-002",
@@ -1135,7 +1147,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.621Z"
+      "indexedAt": "2026-12-28T10:20:36.584Z"
     },
     {
       "id": "knw-fin-003",
@@ -1234,7 +1246,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.621Z"
+      "indexedAt": "2026-12-28T10:20:36.584Z"
     },
     {
       "id": "knw-fin-004",
@@ -1350,7 +1362,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.621Z"
+      "indexedAt": "2026-12-28T10:20:36.584Z"
     },
     {
       "id": "knw-ass-001",
@@ -1460,7 +1472,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.622Z"
+      "indexedAt": "2026-12-28T10:20:36.585Z"
     },
     {
       "id": "knw-ass-002",
@@ -1550,7 +1562,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:07:49.622Z"
+      "indexedAt": "2026-12-28T10:20:36.585Z"
     },
     {
       "id": "knw-bnk-draft-001",
@@ -4489,6 +4501,28 @@
   ],
   "auditLogs": [
     {
+      "id": "log-1798453296664-22f89e",
+      "createdAt": "2026-12-28T10:21:36.664Z",
+      "actorId": "usr-1798390694120-c3f6bf",
+      "actorName": "Fils Tanety",
+      "actorRole": "admin_principal",
+      "action": "login_google",
+      "targetType": "auth",
+      "targetId": "usr-1798390694120-c3f6bf",
+      "targetLabel": "tanetyf@gmail.com"
+    },
+    {
+      "id": "log-1798453251878-6970fd",
+      "createdAt": "2026-12-28T10:20:51.878Z",
+      "actorId": "usr-1798390694120-c3f6bf",
+      "actorName": "Fils Tanety",
+      "actorRole": "admin_principal",
+      "action": "login_google",
+      "targetType": "auth",
+      "targetId": "usr-1798390694120-c3f6bf",
+      "targetLabel": "tanetyf@gmail.com"
+    },
+    {
       "id": "log-1798452298872-386d50",
       "createdAt": "2026-12-28T10:04:58.873Z",
       "actorId": "usr-1798390694120-c3f6bf",
@@ -4835,8 +4869,8 @@
       {
         "id": "conv-1798452310982-ct3cxs",
         "title": "C'est quoi la capacité d'autofinancement ?",
-        "createdAt": 1798452310981,
-        "updatedAt": 1798452314401,
+        "createdAt": 1798452316838,
+        "updatedAt": 1798453259202,
         "messages": [
           {
             "id": "msg-1798452310982-1ye7sc",
@@ -4850,295 +4884,6 @@
             "role": "assistant",
             "content": "*(Note : Les informations ci-dessous proviennent d'une donnée de test fictive et non d'un cours officiel publié par un modérateur).*\n\nBonjour ! Je suis **2i AI Student**, ton assistant pédagogique en Finance. \n\nLa **Capacité d'Autofinancement (CAF)** représente le surplus monétaire potentiel dégagé par l'activité courante de l'entreprise au cours d'un exercice, avant la distribution des dividendes. Elle correspond aux produits encaissables moins les charges décaissables (hors cessions d'actifs).\n\n### À quoi sert-elle ?\nLa CAF mesure l'aptitude de l'entreprise à financer elle-même :\n* Ses investissements,\n* Le remboursement de ses dettes financières,\n* La rémunération de ses actionnaires,\nLe tout sans avoir à recourir à un financement externe.\n\n---\n\n### Comment se calcule-t-elle ?\n\nLa CAF se calcule principalement selon deux méthodes équivalentes :\n\n#### 1. La méthode additive (à partir du Résultat Net)\n$$CAF = RN + DAP - RAP - PCEA + VCEAC$$\n\n#### 2. La méthode soustractive (à partir de l’EBE)\n$$CAF = EBE + \\text{Produits encaissables restants} - \\text{Charges décaissables restantes}$$\n\n---\n\n### Définition des variables :\n* **CAF** : Capacité d'autofinancement de l'exercice (en devise).\n* **RN** : Résultat net comptable de l'exercice (en devise).\n* **DAP** : Dotations aux amortissements et provisions (charges non décaissées) (en devise).\n* **RAP** : Reprises sur amortissements et provisions (produits non encaissés) (en devise).\n* **PCEA** : Produits de cessions d'éléments d'actif (en devise).\n* **VCEAC** : Valeur comptable des éléments d'actif cédés (en devise).\n* **EBE** : Excédent Brut d'Exploitation (en devise).\n\n*Remarque :* La CAF étant un flux potentiel, elle ne prend pas en compte le décalage des créances clients et des dettes fournisseurs (le BFR).",
             "createdAt": 1798452310982,
-            "coverage": "complete",
-            "detectedDomain": "Finance",
-            "searchMode": "hybrid_lexical_graph",
-            "citations": [
-              {
-                "id": "knw-fin-004",
-                "code": "KNW-FIN-004",
-                "title": "Capacité d'autofinancement (CAF)",
-                "domainId": "finance",
-                "domainName": "Finance",
-                "subdomainName": "Analyse financière",
-                "chapter": "Chapitre 3 : Soldes intermédiaires de gestion et flux internes",
-                "sourceReference": "TEST-FIN-CAF-V1",
-                "sourceTitle": "Donnée de test fictive — Capacité d'autofinancement",
-                "version": 1,
-                "status": "valide",
-                "lifecycleStatus": "published",
-                "isTestData": true,
-                "relevanceScore": 1,
-                "matchedReasons": [
-                  "Notion « capacite d autofinancement » présente dans le titre",
-                  "Formulation équivalente : « capacite autofinancement »",
-                  "Synonyme / expression reconnue : « capacite d autofinancement »",
-                  "Synonyme / expression reconnue : « autofinancement »"
-                ],
-                "author": "Jeu de test 2i (fictif)",
-                "publishedAt": "2026-12-27T08:40:00Z"
-              }
-            ],
-            "missingAspects": []
-          }
-        ]
-      },
-      {
-        "id": "conv-1798389907541-9gd7nc",
-        "title": "C'est quoi la capacité d'autofinancement ?",
-        "createdAt": 1798450371067,
-        "updatedAt": 1798452285687,
-        "messages": [
-          {
-            "id": "msg-1798389907540-t0kdr2",
-            "role": "user",
-            "content": "C'est quoi la capacité d'autofinancement ?",
-            "createdAt": 1798389907540,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798389907541-nj7g28",
-            "role": "assistant",
-            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique en Banque, Finance et Assurance. \n\n*(Note : Les informations ci-dessous proviennent du jeu de test fictif de l'étape 2 et ne constituent pas un cours officiel validé).*\n\n---\n\n### Qu'est-ce que la Capacité d'Autofinancement (CAF) ?\n\nLa **Capacité d'Autofinancement (CAF)** représente le surplus monétaire potentiel dégagé par l'activité courante de l'entreprise au cours d'un exercice, avant la distribution des dividendes. En d'autres termes, elle correspond aux produits encaissables moins les charges décaissables (hors cessions d'actifs).\n\n#### À quoi sert-elle ?\nLa CAF mesure l'aptitude de l'entreprise à financer elle-même :\n* Ses investissements ;\n* Le remboursement de ses dettes financières ;\n* La rémunération de ses actionnaires, le tout sans recourir à un financement externe.\n\n---\n\n### Comment se calcule la CAF ?\n\nLa CAF se calcule principalement selon deux méthodes équivalentes :\n\n#### 1. La méthode additive (à partir du Résultat Net)\nC'est la méthode la plus courante. Sa formule mathématique est la suivante :\n\n$$\\text{CAF} = \\text{RN} + \\text{DAP} - \\text{RAP} - \\text{PCEA} + \\text{VCEAC}$$\n\n**Définition des variables :**\n* **$\\text{CAF}$** : Capacité d'autofinancement de l'exercice (en devise) ;\n* **$\\text{RN}$** : Résultat net comptable de l'exercice (en devise) ;\n* **$\\text{DAP}$** : Dotations aux amortissements et provisions, qui constituent des charges non décaissées (en devise) ;\n* **$\\text{RAP}$** : Reprises sur amortissements et provisions, qui constituent des produits non encaissés (en devise) ;\n* **$\\text{PCEA}$** : Produits de cessions d'éléments d'actif (en devise) ;\n* **$\\text{VCEAC}$** : Valeur comptable des éléments d'actif cédés (en devise).\n\n*Principe :* On réintègre les charges calculées non décaissées et on retire les produits calculés non encaissés ainsi que les plus ou moins-values de cession.\n\n#### 2. La méthode soustractive (à partir de l’EBE)\n$$\\text{CAF} = \\text{EBE} + \\text{Produits encaissables restants} - \\text{Charges décaissables restantes}$$\n*Où **$\\text{EBE}$** représente l'Excédent Brut d'Exploitation (en devise).*\n\n---\n\n### Exemple pratique\n\nImaginons les données suivantes pour une entreprise :\n* Résultat Net ($\\text{RN}$) = $120\\,000\\text{ \\euro}$\n* Dotations ($\\text{DAP}$) = $45\\,000\\text{ \\euro}$\n* Reprises ($\\text{RAP}$) = $10\\,000\\text{ \\euro}$\n* Produits de cessions ($\\text{PCEA}$) = $15\\,000\\text{ \\euro}$\n* Valeur comptable des actifs cédés ($\\text{VCEAC}$) = $12\\,000\\text{ \\euro}$\n\n**Résolution :**\n$$\\text{CAF} = 120\\,000 + 45\\,000 - 10\\,000 - 15\\,000 + 12\\,000 = 152\\,000\\text{ \\euro}$$\n\n*À noter :* Si $32\\,000\\text{ \\euro}$ de dividendes sont versés, l'autofinancement net restant vaudra $120\\,000\\text{ \\euro}$.\n\n---\n\n### Applications principales\n* Elle permet de mesurer la capacité de remboursement bancaire en utilisant le ratio : $\\frac{\\text{Dettes financières nettes}}{\\text{CAF}}$.\n* Elle est indispensable pour l'élaboration du tableau de financement et du plan de trésorerie prévisionnel.\n\n*Attention :* La CAF étant un **flux potentiel**, elle ne tient pas compte des décalages liés aux créances clients et aux dettes fournisseurs (le BFR).",
-            "createdAt": 1798389907541,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798389940722-r4uju5",
-            "role": "user",
-            "content": "C'est quoi la photosynthèse ?",
-            "createdAt": 1798389940722,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798389940722-v16ftp",
-            "role": "assistant",
-            "content": "Question hors de mon domaine. Mon domaine d'excellence est la Banque, la Finance et l'Assurance.",
-            "createdAt": 1798389940723,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798389989291-cvyzz5",
-            "role": "user",
-            "content": "C'est quoi la prime commerciale?",
-            "createdAt": 1798389989291,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798389989293-1x4l4k",
-            "role": "assistant",
-            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique en Banque, Finance et Assurance.\n\n*(Note : Les informations ci-dessous proviennent du jeu de test fictif de l'étape 2 et ne constituent pas un cours officiel validé).*\n\n---\n\n### Qu'est-ce que la prime commerciale ?\n\nEn assurance, la **prime commerciale** est le montant obtenu en ajoutant les chargements (frais de gestion et d'acquisition de l'assureur) à la prime pure. \n\n#### À quoi sert-elle ?\nElle permet à la compagnie d'assurance de financer son fonctionnement commercial et administratif (frais d'acquisition et de gestion) sans entamer les provisions techniques destinées aux assurés, tout en s'articulant avec la prime pure qui sert à indemniser les sinistres futurs.\n\n---\n\n### Comment se calcule la prime commerciale ?\n\nSa formule mathématique est la suivante :\n\n$$P_{\\text{com}} = P_{\\text{pure}} + \\text{Chargements (acquisition + gestion)}$$\n\n**Définition des variables :**\n* **$P_{\\text{com}}$** : Prime commerciale avant accessoires et taxes (en devise).\n* **$P_{\\text{pure}}$** : Prime technique nette couvrant uniquement le risque (en devise). La prime pure se calcule elle-même via la formule : \n  $$P_{\\text{pure}} = f \\times C_m$$\n  * **$f$** : Fréquence annuelle moyenne de sinistre (en sinistres / contrat).\n  * **$C_m$** : Coût moyen d’un sinistre (en devise).\n* **Chargements** : Frais d'acquisition et de gestion intégrés par l'assureur.\n\n*(Note : Pour obtenir la prime totale ou cotisation TTC payée par le souscripteur ($P_{\\text{totale}}$), il faut ajouter les accessoires et les taxes à la prime commerciale : $P_{\\text{totale}} = P_{\\text{com}} + \\text{Accessoires} + \\text{Taxes}$).*\n\n---\n\n### Exemple pratique\n\nImaginons les données suivantes pour un contrat multirisque :\n* Fréquence ($f$) = $0{,}10$ sinistre/contrat\n* Coût moyen ($C_m$) = $2\\,000\\text{ \\euro}$\n* Chargements = $60\\text{ \\euro}$\n\n**Résolution :**\n1. Calcul de la prime pure : \n   $$P_{\\text{pure}} = 0{,}10 \\times 2\\,000 = 200\\text{ \\euro}$$\n2. Calcul de la prime commerciale : \n   $$P_{\\text{com}} = 200 + 60 = 260\\text{ \\euro}$$\n\n---\n\n### Applications principales\n* Élaboration d’une grille tarifaire annuelle en assurance non-vie.\n* Analyse du ratio combiné (sinistres + frais) rapporté aux primes acquises.",
-            "createdAt": 1798389989292,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798394512540-lmnang",
-        "title": "En assurance vol, c'est quoi le vol ?",
-        "createdAt": 1798450370888,
-        "updatedAt": 1798452285125,
-        "messages": [
-          {
-            "id": "msg-1798394512540-40xmmu",
-            "role": "user",
-            "content": "En assurance vol, c'est quoi le vol ?",
-            "createdAt": 1798394512540,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798394512540-tj5gt2",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798394512541,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798395045887-sgsofm",
-        "title": "Parle moi de Naomie MILANDOU",
-        "createdAt": 1798450370846,
-        "updatedAt": 1798452284277,
-        "messages": [
-          {
-            "id": "msg-1798395045887-ofniym",
-            "role": "user",
-            "content": "Parle moi de Naomie MILANDOU",
-            "createdAt": 1798395045887,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798395045887-qnf8i6",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798395045888,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798398931196-9noprh",
-        "title": "C'est quoi l'assurance vol?",
-        "createdAt": 1798450370802,
-        "updatedAt": 1798452283637,
-        "messages": [
-          {
-            "id": "msg-1798398931192-a253qg",
-            "role": "user",
-            "content": "C'est quoi l'assurance vol?",
-            "createdAt": 1798398931191,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798398931196-lq8evx",
-            "role": "assistant",
-            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique pour la Banque, la Finance et l'Assurance.\n\nVoici la définition et les éléments clés de l'**assurance vol**, d'après tes données de référence :\n\n### Définition\nL’assurance contre le vol a pour objet d’**indemniser l’assuré victime d’un vol**. \nEn droit, le vol est défini comme étant la **soustraction frauduleuse d’un bien d’autrui**.\n\n### Ce qu'il faut retenir sur son champ d'application :\n* **Ce qui est couvert :** Les cas de vol (soustraction frauduleuse).\n* **Ce qui est exclu :** L'escroquerie et l'abus de confiance. En effet, ces infractions supposent une remise volontaire d’un objet par l’assuré au voleur, et ne sont par conséquent pas considérées comme des cas de vol (elles ne sont donc pas couvertes).\n\n### Gestion et équilibre technique\nL'équilibre des résultats de cette assurance repose essentiellement sur deux piliers :\n1. **La prévention** \n2. **Une sélection rigoureuse des risques**\n\nN'hésite pas si tu as d'autres questions sur les assurances de risques divers !\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798398931192,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798400669201-3wp9gx",
-        "title": "C'est quoi le pilotage sociale ?",
-        "createdAt": 1798450370719,
-        "updatedAt": 1798452283197,
-        "messages": [
-          {
-            "id": "msg-1798400669201-f8i7ug",
-            "role": "user",
-            "content": "C'est quoi le pilotage sociale ?",
-            "createdAt": 1798400669200,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400669201-4uraif",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798400669201,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400904055-zia8xs",
-            "role": "user",
-            "content": "C'est quoi un objectif Smart ?",
-            "createdAt": 1798400904055,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400904066-839qft",
-            "role": "assistant",
-            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je suis là pour t'aider. Voici la définition d'un objectif SMART d'après tes fiches de cours :\n\n### Qu'est-ce qu'un objectif SMART ?\nIl s'agit d'une **méthode de formulation des objectifs** qui garantit qu'ils sont :\n* **S**pécifiques\n* **M**esurables\n* **A**tteignables\n* **R**éalistes\n* **T**emps (définis dans le temps)\n\n### Pourquoi utiliser cette méthode ?\nUn objectif flou (par exemple : *\"améliorer la qualité de service\"*) n'est pas pilotable. Grâce à la méthode SMART, il est transformé en un indicateur précis, assorti d'une échéance et d'une cible chiffrée.\n\n### Exemple pratique :\n* **Objectif transformé pour être pilotable :** Ramener le délai moyen de traitement des réclamations de 12 à 5 jours ouvrés d'ici le 30 juin N+1.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798400904056,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798399569742-3lx8jo",
-        "title": "Donne moi la répartition des groupes L2 BFA",
-        "createdAt": 1798450370747,
-        "updatedAt": 1798452282976,
-        "messages": [
-          {
-            "id": "msg-1798399569741-635oyf",
-            "role": "user",
-            "content": "Donne moi la répartition des groupes L2 BFA",
-            "createdAt": 1798399569741,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399569742-ar22rd",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798399569742,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399610684-p2nvu6",
-            "role": "user",
-            "content": "C'est quoi le pilotage sociale ?",
-            "createdAt": 1798399610684,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399610684-x9lmza",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798399610685,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798393883701-ocetf2",
-        "title": "C'est quoi l'assurance des risques divers ?",
-        "createdAt": 1798450370919,
-        "updatedAt": 1798451965507,
-        "messages": [
-          {
-            "id": "msg-1798393883686-ffcpty",
-            "role": "user",
-            "content": "C'est quoi l'assurance des risques divers ?",
-            "createdAt": 1798393883685,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393883692-tlt2zv",
-            "role": "assistant",
-            "content": "*(Note : Les informations ci-dessous proviennent du jeu de test fictif).*\n\nBonjour ! En tant qu'assistant 2i AI Student, je consulte nos données de référence pédagogiques pour t'aider au mieux. \n\nCependant, les données actuellement disponibles dans notre base se concentrent exclusivement sur **les fondements de la tarification en assurance** (notamment la distinction entre prime pure, prime commerciale et prime totale). \n\nLa référence fournie ne contient pas de définition ou d'explication spécifique concernant \"l'assurance des risques divers\". Pour respecter strictement les consignes de fiabilité, je ne peux pas inventer ou extrapoler une définition qui ne figure pas dans les documents de référence. \n\nN'hésite pas à me poser une question en lien avec la tarification, le calcul de la prime pure ou de la prime commerciale !",
-            "createdAt": 1798393883686,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393932940-88y7ti",
-            "role": "user",
-            "content": "C'est quoi le vol?",
-            "createdAt": 1798393932939,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393932940-e9336z",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798393932940,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393958702-36ikx6",
-            "role": "user",
-            "content": "En assurance vol, c'est quoi le vol ?",
-            "createdAt": 1798393958702,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393958703-pchwco",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798393958703,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798392107746-6rpcf5",
-        "title": "C'est qui Naomie Milandou ?",
-        "createdAt": 1798450370938,
-        "updatedAt": 1798451964903,
-        "messages": [
-          {
-            "id": "msg-1798392107739-du5tga",
-            "role": "user",
-            "content": "C'est qui Naomie Milandou ?",
-            "createdAt": 1798392107738,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798392107744-ylqsgh",
-            "role": "assistant",
-            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je réponds à ta question en m'appuyant exclusivement sur les données de référence fournies :\n\n**Naomie Milandou** est la déléguée des BFA L2 2I. \n\nD'après les informations disponibles, c'est une personne « pas comme les autres, spéciale, un peu masculine ». Elle s'occupe des tâches que les enseignants lui donnent et les accomplit d'une façon magnifique.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798392107739,
             "detectedDomain": null
           }
         ]
@@ -5147,7 +4892,7 @@
         "id": "conv-1798391004163-6omrux",
         "title": "C'est quoi la banque ?",
         "createdAt": 1798450371029,
-        "updatedAt": 1798451961320,
+        "updatedAt": 1798453258705,
         "messages": [
           {
             "id": "msg-1798391004163-fphiu1",
@@ -5208,10 +4953,264 @@
         ]
       },
       {
+        "id": "conv-1798392107746-6rpcf5",
+        "title": "C'est qui Naomie Milandou ?",
+        "createdAt": 1798450370938,
+        "updatedAt": 1798453258206,
+        "messages": [
+          {
+            "id": "msg-1798392107739-du5tga",
+            "role": "user",
+            "content": "C'est qui Naomie Milandou ?",
+            "createdAt": 1798392107738,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798392107744-ylqsgh",
+            "role": "assistant",
+            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je réponds à ta question en m'appuyant exclusivement sur les données de référence fournies :\n\n**Naomie Milandou** est la déléguée des BFA L2 2I. \n\nD'après les informations disponibles, c'est une personne « pas comme les autres, spéciale, un peu masculine ». Elle s'occupe des tâches que les enseignants lui donnent et les accomplit d'une façon magnifique.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798392107739,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798393883701-ocetf2",
+        "title": "C'est quoi l'assurance des risques divers ?",
+        "createdAt": 1798450370919,
+        "updatedAt": 1798453257685,
+        "messages": [
+          {
+            "id": "msg-1798393883686-ffcpty",
+            "role": "user",
+            "content": "C'est quoi l'assurance des risques divers ?",
+            "createdAt": 1798393883685,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393883692-tlt2zv",
+            "role": "assistant",
+            "content": "*(Note : Les informations ci-dessous proviennent du jeu de test fictif).*\n\nBonjour ! En tant qu'assistant 2i AI Student, je consulte nos données de référence pédagogiques pour t'aider au mieux. \n\nCependant, les données actuellement disponibles dans notre base se concentrent exclusivement sur **les fondements de la tarification en assurance** (notamment la distinction entre prime pure, prime commerciale et prime totale). \n\nLa référence fournie ne contient pas de définition ou d'explication spécifique concernant \"l'assurance des risques divers\". Pour respecter strictement les consignes de fiabilité, je ne peux pas inventer ou extrapoler une définition qui ne figure pas dans les documents de référence. \n\nN'hésite pas à me poser une question en lien avec la tarification, le calcul de la prime pure ou de la prime commerciale !",
+            "createdAt": 1798393883686,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393932940-88y7ti",
+            "role": "user",
+            "content": "C'est quoi le vol?",
+            "createdAt": 1798393932939,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393932940-e9336z",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798393932940,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393958702-36ikx6",
+            "role": "user",
+            "content": "En assurance vol, c'est quoi le vol ?",
+            "createdAt": 1798393958702,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393958703-pchwco",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798393958703,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798399569742-3lx8jo",
+        "title": "Donne moi la répartition des groupes L2 BFA",
+        "createdAt": 1798450370747,
+        "updatedAt": 1798453257202,
+        "messages": [
+          {
+            "id": "msg-1798399569741-635oyf",
+            "role": "user",
+            "content": "Donne moi la répartition des groupes L2 BFA",
+            "createdAt": 1798399569741,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399569742-ar22rd",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798399569742,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399610684-p2nvu6",
+            "role": "user",
+            "content": "C'est quoi le pilotage sociale ?",
+            "createdAt": 1798399610684,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399610684-x9lmza",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798399610685,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798400669201-3wp9gx",
+        "title": "C'est quoi le pilotage sociale ?",
+        "createdAt": 1798450370719,
+        "updatedAt": 1798453256657,
+        "messages": [
+          {
+            "id": "msg-1798400669201-f8i7ug",
+            "role": "user",
+            "content": "C'est quoi le pilotage sociale ?",
+            "createdAt": 1798400669200,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400669201-4uraif",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798400669201,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400904055-zia8xs",
+            "role": "user",
+            "content": "C'est quoi un objectif Smart ?",
+            "createdAt": 1798400904055,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400904066-839qft",
+            "role": "assistant",
+            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je suis là pour t'aider. Voici la définition d'un objectif SMART d'après tes fiches de cours :\n\n### Qu'est-ce qu'un objectif SMART ?\nIl s'agit d'une **méthode de formulation des objectifs** qui garantit qu'ils sont :\n* **S**pécifiques\n* **M**esurables\n* **A**tteignables\n* **R**éalistes\n* **T**emps (définis dans le temps)\n\n### Pourquoi utiliser cette méthode ?\nUn objectif flou (par exemple : *\"améliorer la qualité de service\"*) n'est pas pilotable. Grâce à la méthode SMART, il est transformé en un indicateur précis, assorti d'une échéance et d'une cible chiffrée.\n\n### Exemple pratique :\n* **Objectif transformé pour être pilotable :** Ramener le délai moyen de traitement des réclamations de 12 à 5 jours ouvrés d'ici le 30 juin N+1.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798400904056,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798398931196-9noprh",
+        "title": "C'est quoi l'assurance vol?",
+        "createdAt": 1798450370802,
+        "updatedAt": 1798453256192,
+        "messages": [
+          {
+            "id": "msg-1798398931192-a253qg",
+            "role": "user",
+            "content": "C'est quoi l'assurance vol?",
+            "createdAt": 1798398931191,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798398931196-lq8evx",
+            "role": "assistant",
+            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique pour la Banque, la Finance et l'Assurance.\n\nVoici la définition et les éléments clés de l'**assurance vol**, d'après tes données de référence :\n\n### Définition\nL’assurance contre le vol a pour objet d’**indemniser l’assuré victime d’un vol**. \nEn droit, le vol est défini comme étant la **soustraction frauduleuse d’un bien d’autrui**.\n\n### Ce qu'il faut retenir sur son champ d'application :\n* **Ce qui est couvert :** Les cas de vol (soustraction frauduleuse).\n* **Ce qui est exclu :** L'escroquerie et l'abus de confiance. En effet, ces infractions supposent une remise volontaire d’un objet par l’assuré au voleur, et ne sont par conséquent pas considérées comme des cas de vol (elles ne sont donc pas couvertes).\n\n### Gestion et équilibre technique\nL'équilibre des résultats de cette assurance repose essentiellement sur deux piliers :\n1. **La prévention** \n2. **Une sélection rigoureuse des risques**\n\nN'hésite pas si tu as d'autres questions sur les assurances de risques divers !\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798398931192,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798395045887-sgsofm",
+        "title": "Parle moi de Naomie MILANDOU",
+        "createdAt": 1798450370846,
+        "updatedAt": 1798453255648,
+        "messages": [
+          {
+            "id": "msg-1798395045887-ofniym",
+            "role": "user",
+            "content": "Parle moi de Naomie MILANDOU",
+            "createdAt": 1798395045887,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798395045887-qnf8i6",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798395045888,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798394512540-lmnang",
+        "title": "En assurance vol, c'est quoi le vol ?",
+        "createdAt": 1798450370888,
+        "updatedAt": 1798453254965,
+        "messages": [
+          {
+            "id": "msg-1798394512540-40xmmu",
+            "role": "user",
+            "content": "En assurance vol, c'est quoi le vol ?",
+            "createdAt": 1798394512540,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798394512540-tj5gt2",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798394512541,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798453141164-b5phau",
+        "title": "C'est quoi la capacité d'autofinancement ?",
+        "createdAt": 1798453143514,
+        "updatedAt": 1798453254722,
+        "messages": [
+          {
+            "id": "msg-1798453141164-79pp3i",
+            "role": "user",
+            "content": "C'est quoi la capacité d'autofinancement ?",
+            "createdAt": 1798453141163,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798453141164-sdvd65",
+            "role": "assistant",
+            "content": "",
+            "createdAt": 1798453141164,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798452792647-8ujb40",
+        "title": "C'est quoi la capacité d'autofinancement ?",
+        "createdAt": 1798452795010,
+        "updatedAt": 1798453123023,
+        "messages": [
+          {
+            "id": "msg-1798452792647-5sby44",
+            "role": "user",
+            "content": "C'est quoi la capacité d'autofinancement ?",
+            "createdAt": 1798452792646,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798452843418-uztxk6",
+            "role": "assistant",
+            "content": "",
+            "createdAt": 1798452843418,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
         "id": "conv-1798451679509-vwhfdz",
         "title": "C'est quoi la banque ?",
         "createdAt": 1798451682199,
-        "updatedAt": 1798451960803,
+        "updatedAt": 1798452783417,
         "messages": [
           {
             "id": "msg-1798451679508-be213g",
@@ -5239,6 +5238,56 @@
             "role": "assistant",
             "content": "",
             "createdAt": 1798451697839,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798389907541-9gd7nc",
+        "title": "C'est quoi la capacité d'autofinancement ?",
+        "createdAt": 1798450371067,
+        "updatedAt": 1798452301469,
+        "messages": [
+          {
+            "id": "msg-1798389907540-t0kdr2",
+            "role": "user",
+            "content": "C'est quoi la capacité d'autofinancement ?",
+            "createdAt": 1798389907540,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798389907541-nj7g28",
+            "role": "assistant",
+            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique en Banque, Finance et Assurance. \n\n*(Note : Les informations ci-dessous proviennent du jeu de test fictif de l'étape 2 et ne constituent pas un cours officiel validé).*\n\n---\n\n### Qu'est-ce que la Capacité d'Autofinancement (CAF) ?\n\nLa **Capacité d'Autofinancement (CAF)** représente le surplus monétaire potentiel dégagé par l'activité courante de l'entreprise au cours d'un exercice, avant la distribution des dividendes. En d'autres termes, elle correspond aux produits encaissables moins les charges décaissables (hors cessions d'actifs).\n\n#### À quoi sert-elle ?\nLa CAF mesure l'aptitude de l'entreprise à financer elle-même :\n* Ses investissements ;\n* Le remboursement de ses dettes financières ;\n* La rémunération de ses actionnaires, le tout sans recourir à un financement externe.\n\n---\n\n### Comment se calcule la CAF ?\n\nLa CAF se calcule principalement selon deux méthodes équivalentes :\n\n#### 1. La méthode additive (à partir du Résultat Net)\nC'est la méthode la plus courante. Sa formule mathématique est la suivante :\n\n$$\\text{CAF} = \\text{RN} + \\text{DAP} - \\text{RAP} - \\text{PCEA} + \\text{VCEAC}$$\n\n**Définition des variables :**\n* **$\\text{CAF}$** : Capacité d'autofinancement de l'exercice (en devise) ;\n* **$\\text{RN}$** : Résultat net comptable de l'exercice (en devise) ;\n* **$\\text{DAP}$** : Dotations aux amortissements et provisions, qui constituent des charges non décaissées (en devise) ;\n* **$\\text{RAP}$** : Reprises sur amortissements et provisions, qui constituent des produits non encaissés (en devise) ;\n* **$\\text{PCEA}$** : Produits de cessions d'éléments d'actif (en devise) ;\n* **$\\text{VCEAC}$** : Valeur comptable des éléments d'actif cédés (en devise).\n\n*Principe :* On réintègre les charges calculées non décaissées et on retire les produits calculés non encaissés ainsi que les plus ou moins-values de cession.\n\n#### 2. La méthode soustractive (à partir de l’EBE)\n$$\\text{CAF} = \\text{EBE} + \\text{Produits encaissables restants} - \\text{Charges décaissables restantes}$$\n*Où **$\\text{EBE}$** représente l'Excédent Brut d'Exploitation (en devise).*\n\n---\n\n### Exemple pratique\n\nImaginons les données suivantes pour une entreprise :\n* Résultat Net ($\\text{RN}$) = $120\\,000\\text{ \\euro}$\n* Dotations ($\\text{DAP}$) = $45\\,000\\text{ \\euro}$\n* Reprises ($\\text{RAP}$) = $10\\,000\\text{ \\euro}$\n* Produits de cessions ($\\text{PCEA}$) = $15\\,000\\text{ \\euro}$\n* Valeur comptable des actifs cédés ($\\text{VCEAC}$) = $12\\,000\\text{ \\euro}$\n\n**Résolution :**\n$$\\text{CAF} = 120\\,000 + 45\\,000 - 10\\,000 - 15\\,000 + 12\\,000 = 152\\,000\\text{ \\euro}$$\n\n*À noter :* Si $32\\,000\\text{ \\euro}$ de dividendes sont versés, l'autofinancement net restant vaudra $120\\,000\\text{ \\euro}$.\n\n---\n\n### Applications principales\n* Elle permet de mesurer la capacité de remboursement bancaire en utilisant le ratio : $\\frac{\\text{Dettes financières nettes}}{\\text{CAF}}$.\n* Elle est indispensable pour l'élaboration du tableau de financement et du plan de trésorerie prévisionnel.\n\n*Attention :* La CAF étant un **flux potentiel**, elle ne tient pas compte des décalages liés aux créances clients et aux dettes fournisseurs (le BFR).",
+            "createdAt": 1798389907541,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798389940722-r4uju5",
+            "role": "user",
+            "content": "C'est quoi la photosynthèse ?",
+            "createdAt": 1798389940722,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798389940722-v16ftp",
+            "role": "assistant",
+            "content": "Question hors de mon domaine. Mon domaine d'excellence est la Banque, la Finance et l'Assurance.",
+            "createdAt": 1798389940723,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798389989291-cvyzz5",
+            "role": "user",
+            "content": "C'est quoi la prime commerciale?",
+            "createdAt": 1798389989291,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798389989293-1x4l4k",
+            "role": "assistant",
+            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique en Banque, Finance et Assurance.\n\n*(Note : Les informations ci-dessous proviennent du jeu de test fictif de l'étape 2 et ne constituent pas un cours officiel validé).*\n\n---\n\n### Qu'est-ce que la prime commerciale ?\n\nEn assurance, la **prime commerciale** est le montant obtenu en ajoutant les chargements (frais de gestion et d'acquisition de l'assureur) à la prime pure. \n\n#### À quoi sert-elle ?\nElle permet à la compagnie d'assurance de financer son fonctionnement commercial et administratif (frais d'acquisition et de gestion) sans entamer les provisions techniques destinées aux assurés, tout en s'articulant avec la prime pure qui sert à indemniser les sinistres futurs.\n\n---\n\n### Comment se calcule la prime commerciale ?\n\nSa formule mathématique est la suivante :\n\n$$P_{\\text{com}} = P_{\\text{pure}} + \\text{Chargements (acquisition + gestion)}$$\n\n**Définition des variables :**\n* **$P_{\\text{com}}$** : Prime commerciale avant accessoires et taxes (en devise).\n* **$P_{\\text{pure}}$** : Prime technique nette couvrant uniquement le risque (en devise). La prime pure se calcule elle-même via la formule : \n  $$P_{\\text{pure}} = f \\times C_m$$\n  * **$f$** : Fréquence annuelle moyenne de sinistre (en sinistres / contrat).\n  * **$C_m$** : Coût moyen d’un sinistre (en devise).\n* **Chargements** : Frais d'acquisition et de gestion intégrés par l'assureur.\n\n*(Note : Pour obtenir la prime totale ou cotisation TTC payée par le souscripteur ($P_{\\text{totale}}$), il faut ajouter les accessoires et les taxes à la prime commerciale : $P_{\\text{totale}} = P_{\\text{com}} + \\text{Accessoires} + \\text{Taxes}$).*\n\n---\n\n### Exemple pratique\n\nImaginons les données suivantes pour un contrat multirisque :\n* Fréquence ($f$) = $0{,}10$ sinistre/contrat\n* Coût moyen ($C_m$) = $2\\,000\\text{ \\euro}$\n* Chargements = $60\\text{ \\euro}$\n\n**Résolution :**\n1. Calcul de la prime pure : \n   $$P_{\\text{pure}} = 0{,}10 \\times 2\\,000 = 200\\text{ \\euro}$$\n2. Calcul de la prime commerciale : \n   $$P_{\\text{com}} = 200 + 60 = 260\\text{ \\euro}$$\n\n---\n\n### Applications principales\n* Élaboration d’une grille tarifaire annuelle en assurance non-vie.\n* Analyse du ratio combiné (sinistres + frais) rapporté aux primes acquises.",
+            "createdAt": 1798389989292,
             "detectedDomain": null
           }
         ]

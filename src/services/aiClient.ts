@@ -186,13 +186,14 @@ class GeminiBackendProvider implements AiProvider {
           if (errorJson.code) code = errorJson.code;
           if (errorJson.quota) quota = errorJson.quota;
         } catch {
-          // Keep fallback French message
+          message = `Réponse JSON invalide du serveur (HTTP ${response.status}).`;
         }
-      } else if (response.status === 405 || response.status === 501) {
+      } else if (response.status === 404 || response.status === 405 || response.status === 501) {
         message =
-          'Le point de terminaison /api/chat ne répond pas en mode API (HTTP ' +
-          response.status +
-          '). Vérifie le déploiement du Worker Cloudflare.';
+          `L'endpoint /api/chat n'est pas joignable en mode API (HTTP ${response.status}). ` +
+          'Vérifie le routage du Worker Cloudflare ou la variable VITE_API_BASE_URL.';
+      } else {
+        message = `Erreur serveur sur /api/chat (HTTP ${response.status}). Réessaie dans un instant.`;
       }
       console.error('[2i-client] Erreur HTTP', response.status, code, message);
       onEvent({ type: 'error', code, message, quota });

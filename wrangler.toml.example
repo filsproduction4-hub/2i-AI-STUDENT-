@@ -1,17 +1,23 @@
-# Exemple de configuration pour un futur déploiement sur Cloudflare Workers
-# ÉTAT ACTUEL : NON CONNECTÉ — fichier de préparation pour la migration ultérieure.
-#
-# Copie ce fichier vers wrangler.toml puis configure la clé secrète avec :
-#   npx wrangler secret put GEMINI_API_KEY
+# Exemple de configuration pour déploiement sur Cloudflare Workers
+# Commandes recommandées :
+#   npm run build
+#   npx wrangler secret put GEMINI_API_KEY -c wrangler.worker.toml
+#   npx wrangler deploy -c wrangler.worker.toml
 
-name = "2i-ai-student-api"
+name = "2i-ai-student"
 main = "workers/chat-worker.ts"
 compatibility_date = "2026-01-01"
 
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-# Plusieurs origines autorisées séparées par des virgules :
-ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev"
+# Plusieurs origines (y compris aperçus *.pages.dev et *.workers.dev) séparées par des virgules :
+ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev,https://*.2i-ai-student.pages.dev,https://*.pages.dev,https://*.workers.dev"
 # URL publique du backend Express (optionnelle : si non définie, le Worker exécute le moteur pédagogique + Gemini directement) :
 # BACKEND_API_URL = "https://api.ton-domaine.com"
 

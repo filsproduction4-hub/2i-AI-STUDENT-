@@ -538,6 +538,56 @@ async function startServer(): Promise<void> {
     }
   });
 
+  // Ensure unmatched /api/* endpoints always return JSON 404 instead of SPA index.html
+  app.use('/api', (req: Request, res: Response) => {
+    res.status(404).json({
+      code: 'API_ROUTE_NOT_FOUND',
+      message: `Route API introuvable : ${req.method} ${req.originalUrl}`,
+    });
+  });
+
+  // Global Express JSON error handler (prevents HTML 500/413 error pages on API routes)
+  app.use((err: unknown, req: Request, res: Response, next: express.NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const errObj = err as { type?: string; status?: number; statusCode?: number; message?: string };
+    const status =
+      errObj?.type === 'entity.too.large'
+        ? 413
+        : errObj?.type === 'entity.parse.failed'
+          ? 400
+          : typeof errObj?.status === 'number'
+            ? errObj.status
+            : typeof errObj?.statusCode === 'number'
+              ? errObj.statusCode
+              : 500;
+    const code =
+      errObj?.type === 'entity.too.large'
+        ? 'PAYLOAD_TOO_LARGE'
+        : errObj?.type === 'entity.parse.failed'
+          ? 'INVALID_JSON'
+          : 'SERVER_MIDDLEWARE_ERROR';
+    teacherStore.addTechnicalErrorLog({
+      errorType: code,
+      endpoint: req.originalUrl || req.url,
+      httpStatus: status,
+      step: 'express_middleware',
+      message: err instanceof Error ? err.message : String(err),
+      actorType: 'system',
+    });
+    res.status(status).json({
+      code,
+      message:
+        status === 413
+          ? 'La requête dépasse la taille maximale autorisée par le serveur.'
+          : status === 400
+            ? 'Corps de requête JSON invalide.'
+            : 'Une erreur serveur interne est survenue.',
+    });
+  });
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

@@ -93,9 +93,23 @@ export function redactSensitiveText(text: string): string {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.resolve(__dirname, '..', 'data');
+function resolveExistingServerDir(subdir: 'data' | 'knowledge', sentinelFile: string): string {
+  const candidates = [
+    path.resolve(__dirname, '..', subdir),
+    path.resolve(__dirname, 'server', subdir),
+    path.resolve(process.cwd(), 'server', subdir),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, sentinelFile)) || fs.existsSync(dir)) {
+      return dir;
+    }
+  }
+  return candidates[2];
+}
+
+const DATA_DIR = resolveExistingServerDir('data', '2i-store.json');
 const STORE_PATH = path.resolve(DATA_DIR, '2i-store.json');
-const KNOWLEDGE_DIR = path.resolve(__dirname, '..', 'knowledge');
+const KNOWLEDGE_DIR = resolveExistingServerDir('knowledge', 'publishedSnapshot.json');
 const PUBLISHED_SNAPSHOT_PATH = path.resolve(KNOWLEDGE_DIR, 'publishedSnapshot.json');
 
 function genId(prefix: string): string {

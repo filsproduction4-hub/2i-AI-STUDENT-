@@ -144,16 +144,34 @@ function recordWorkerError(
   }
 }
 
+function originMatchesPattern(origin: string, pattern: string): boolean {
+  if (pattern === '*' || pattern === origin) return true;
+  if (!pattern.includes('*')) return false;
+  const escaped = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '[^/]+');
+  try {
+    return new RegExp(`^${escaped}$`, 'i').test(origin);
+  } catch {
+    return false;
+  }
+}
+
 function resolveAllowedOrigin(request: Request, env: Env): string {
   const reqOrigin = request.headers.get('Origin') || '';
+  const selfOrigin = new URL(request.url).origin;
+  if (reqOrigin && reqOrigin === selfOrigin) return reqOrigin;
   const configured = env.ALLOWED_ORIGIN?.trim();
   if (!configured || configured === '*') return reqOrigin || '*';
   const allowedList = configured
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  if (reqOrigin && allowedList.includes(reqOrigin)) return reqOrigin;
-  return allowedList[0] || '*';
+  if (reqOrigin && allowedList.some((pattern) => originMatchesPattern(reqOrigin, pattern))) {
+    return reqOrigin;
+  }
+  const firstLiteral = allowedList.find((p) => !p.includes('*'));
+  return firstLiteral || reqOrigin || '*';
 }
 
 function corsHeaders(origin: string): Record<string, string> {
@@ -615,9 +633,17 @@ export default {
         );
       }
 
-      // If BACKEND_API_URL is configured, proxy ALL /api/* routes (including /api/chat and /api/chat/quota)
+      // If BACKEND_API_URL is configured (and not pointing back to this Worker), proxy ALL /api/* routes
       const backendOrigin = env.BACKEND_API_URL?.trim().replace(/\/+$/, '');
-      if (backendOrigin && url.pathname.startsWith('/api/')) {
+      let isSameHostBackend = false;
+      if (backendOrigin) {
+        try {
+          isSameHostBackend = new URL(backendOrigin).hostname === url.hostname;
+        } catch {
+          isSameHostBackend = false;
+        }
+      }
+      if (backendOrigin && !isSameHostBackend && url.pathname.startsWith('/api/')) {
         const targetUrl = `${backendOrigin}${url.pathname}${url.search}`;
         const proxyHeaders = new Headers();
         const contentType = request.headers.get('Content-Type');
