@@ -1370,7 +1370,7 @@ R\xC8GLES ABSOLUES DE S\xC9CURIT\xC9 ET DE FIABILIT\xC9 :
 
 // server/knowledge/publishedSnapshot.json
 var publishedSnapshot_default = {
-  generatedAt: "2026-12-31T10:06:10.192Z",
+  generatedAt: "2026-12-31T15:45:57.018Z",
   domains: [
     {
       id: "banque",
@@ -3458,6 +3458,89 @@ var FICTIVE_TEST_KNOWLEDGE = [
   }
 ];
 
+// server/economicNews/kvProbe.ts
+var ECONOMIC_NEWS_KV_PROBE_KEY = "ECONOMIC_NEWS_KV_PROBE";
+var ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS = 60;
+async function runEconomicNewsKvProbe(kv) {
+  const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const startedAt = Date.now();
+  const steps = { write: false, read: false, verify: false, delete: false };
+  if (!kv) {
+    return {
+      ok: false,
+      configured: false,
+      bindingName: "ECONOMIC_NEWS_KV",
+      key: ECONOMIC_NEWS_KV_PROBE_KEY,
+      ttlSeconds: ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS,
+      roundTripMs: 0,
+      checkedAt,
+      steps,
+      reason: "ECONOMIC_NEWS_KV_NOT_BOUND"
+    };
+  }
+  const nonce = `${checkedAt}:${Math.random().toString(36).slice(2, 12)}`;
+  const payload = JSON.stringify({ probe: true, nonce, checkedAt });
+  try {
+    await kv.put(ECONOMIC_NEWS_KV_PROBE_KEY, payload, {
+      expirationTtl: ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS
+    });
+    steps.write = true;
+    const readBack = await kv.get(ECONOMIC_NEWS_KV_PROBE_KEY);
+    steps.read = readBack !== null;
+    let matched = false;
+    if (readBack !== null) {
+      try {
+        const parsed = JSON.parse(readBack);
+        matched = parsed.probe === true && parsed.nonce === nonce;
+      } catch {
+        matched = false;
+      }
+    }
+    steps.verify = matched;
+    if (kv.delete) {
+      await kv.delete(ECONOMIC_NEWS_KV_PROBE_KEY);
+      steps.delete = true;
+    }
+    if (!matched) {
+      return {
+        ok: false,
+        configured: true,
+        bindingName: "ECONOMIC_NEWS_KV",
+        key: ECONOMIC_NEWS_KV_PROBE_KEY,
+        ttlSeconds: ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS,
+        roundTripMs: Date.now() - startedAt,
+        checkedAt,
+        steps,
+        reason: "VALUE_MISMATCH",
+        error: "La valeur relue dans ECONOMIC_NEWS_KV ne correspond pas au jeton \xE9crit."
+      };
+    }
+    return {
+      ok: true,
+      configured: true,
+      bindingName: "ECONOMIC_NEWS_KV",
+      key: ECONOMIC_NEWS_KV_PROBE_KEY,
+      ttlSeconds: ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS,
+      roundTripMs: Date.now() - startedAt,
+      checkedAt,
+      steps
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      configured: true,
+      bindingName: "ECONOMIC_NEWS_KV",
+      key: ECONOMIC_NEWS_KV_PROBE_KEY,
+      ttlSeconds: ECONOMIC_NEWS_KV_PROBE_TTL_SECONDS,
+      roundTripMs: Date.now() - startedAt,
+      checkedAt,
+      steps,
+      reason: "KV_OPERATION_FAILED",
+      error: err instanceof Error ? err.message : String(err)
+    };
+  }
+}
+
 // server/systemPrompt.ts
 var SYSTEM_INSTRUCTION_2I = `Tu es 2i AI Student, un assistant p\xE9dagogique personnel bienveillant, rigoureux et structur\xE9, d\xE9di\xE9 exclusivement \xE0 l'apprentissage de la BANQUE, de la FINANCE et de l'ASSURANCE.
 
@@ -3902,7 +3985,8 @@ var chat_worker_default = {
             knowledgeSource: lib.sourceName,
             publishedItemsCount: lib.items.length,
             hasD1: Boolean(env.DB_2I_KNOWLEDGE),
-            hasQuotaKv: Boolean(env.QUOTA_KV)
+            hasQuotaKv: Boolean(env.QUOTA_KV),
+            hasEconomicNewsKv: Boolean(env.ECONOMIC_NEWS_KV)
           },
           { headers }
         );
@@ -4102,6 +4186,30 @@ var chat_worker_default = {
         const rawLimit = Number(url.searchParams.get("limit"));
         const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 50;
         return Response.json({ logs: workerErrorLogs.slice(0, limit) }, { headers });
+      }
+      if (url.pathname === "/api/economic-news/kv-test") {
+        if (request.method !== "POST") {
+          return Response.json(
+            { message: "M\xE9thode non autoris\xE9e. Utilise POST sur /api/economic-news/kv-test." },
+            { status: 405, headers: { ...headers, Allow: "POST, OPTIONS" } }
+          );
+        }
+        const fbUser = await verifyFirebaseIdToken(request);
+        if (!fbUser) {
+          return Response.json(
+            { code: "AUTH_REQUIRED", message: "Authentification requise." },
+            { status: 401, headers }
+          );
+        }
+        const primaryAdminEmail = (env.PRIMARY_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
+        if (fbUser.email !== primaryAdminEmail || !fbUser.emailVerified) {
+          return Response.json(
+            { code: "ADMIN_ONLY", message: "Acc\xE8s r\xE9serv\xE9 \xE0 l\u2019administrateur principal." },
+            { status: 403, headers }
+          );
+        }
+        const result = await runEconomicNewsKvProbe(env.ECONOMIC_NEWS_KV);
+        return Response.json(result, { status: result.ok ? 200 : 503, headers });
       }
       if (url.pathname === "/api/chat/quota") {
         if (request.method !== "GET") {

@@ -31,6 +31,8 @@ import {
 } from '../server/knowledge/searchIndex';
 import { FICTIVE_TEST_KNOWLEDGE } from '../server/knowledge/testDataset';
 import type { DomainNode, KnowledgeItem } from '../server/knowledge/types';
+import { runEconomicNewsKvProbe } from '../server/economicNews/kvProbe';
+import type { EconomicNewsKvNamespaceLike } from '../server/economicNews/types';
 import { DEFAULT_GEMINI_MODEL, SYSTEM_INSTRUCTION_2I } from '../server/systemPrompt';
 
 interface KvNamespaceLike {
@@ -58,6 +60,7 @@ export interface Env {
   PRIMARY_ADMIN_EMAIL?: string;
   BACKEND_API_URL?: string;
   QUOTA_KV?: KvNamespaceLike;
+  ECONOMIC_NEWS_KV?: EconomicNewsKvNamespaceLike;
   DB_2I_KNOWLEDGE?: D1DatabaseLike;
   ASSETS?: FetcherLike;
 }
@@ -628,6 +631,7 @@ export default {
             publishedItemsCount: lib.items.length,
             hasD1: Boolean(env.DB_2I_KNOWLEDGE),
             hasQuotaKv: Boolean(env.QUOTA_KV),
+            hasEconomicNewsKv: Boolean(env.ECONOMIC_NEWS_KV),
           },
           { headers },
         );
@@ -842,6 +846,32 @@ export default {
         const rawLimit = Number(url.searchParams.get('limit'));
         const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 50;
         return Response.json({ logs: workerErrorLogs.slice(0, limit) }, { headers });
+      }
+
+      // Admin-only isolated diagnostic probe for ECONOMIC_NEWS_KV (read/write/verify/delete on 60s TTL temp key)
+      if (url.pathname === '/api/economic-news/kv-test') {
+        if (request.method !== 'POST') {
+          return Response.json(
+            { message: 'Méthode non autorisée. Utilise POST sur /api/economic-news/kv-test.' },
+            { status: 405, headers: { ...headers, Allow: 'POST, OPTIONS' } },
+          );
+        }
+        const fbUser = await verifyFirebaseIdToken(request);
+        if (!fbUser) {
+          return Response.json(
+            { code: 'AUTH_REQUIRED', message: 'Authentification requise.' },
+            { status: 401, headers },
+          );
+        }
+        const primaryAdminEmail = (env.PRIMARY_ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
+        if (fbUser.email !== primaryAdminEmail || !fbUser.emailVerified) {
+          return Response.json(
+            { code: 'ADMIN_ONLY', message: 'Accès réservé à l’administrateur principal.' },
+            { status: 403, headers },
+          );
+        }
+        const result = await runEconomicNewsKvProbe(env.ECONOMIC_NEWS_KV);
+        return Response.json(result, { status: result.ok ? 200 : 503, headers });
       }
 
       // Public Daily Quota Endpoint (20/day for guests, unlimited for authenticated users)

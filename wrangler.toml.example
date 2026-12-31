@@ -26,6 +26,13 @@ ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev,https://*.2i-ai-student.pages.
 # binding = "QUOTA_KV"
 # id = "<A_RENSEIGNER>"
 
+# Stockage dédié et isolé pour le module 2i Economic News (non encore provisionné) :
+# Créer le namespace avec : npx wrangler kv namespace create ECONOMIC_NEWS_KV
+# Puis décommenter les 3 lignes ci-dessous et remplacer <ID_ECONOMIC_NEWS_KV> par l'identifiant réel retourné par Cloudflare :
+# [[kv_namespaces]]
+# binding = "ECONOMIC_NEWS_KV"
+# id = "<ID_ECONOMIC_NEWS_KV>"
+
 # Stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
 # [[d1_databases]]
 # binding = "DB_2I_KNOWLEDGE"

@@ -25,6 +25,11 @@ ALLOWED_ORIGIN = "https://2i-ai-student.tanetyf.workers.dev,https://*.workers.de
 # binding = "QUOTA_KV"
 # id = "<A_RENSEIGNER>"
 
+# Stockage dédié et isolé pour le module 2i Economic News :
+[[kv_namespaces]]
+binding = "ECONOMIC_NEWS_KV"
+id = "ed71fdaf2bd24b30bf13cfe630653333"
+
 # Stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
 # [[d1_databases]]
 # binding = "DB_2I_KNOWLEDGE"
