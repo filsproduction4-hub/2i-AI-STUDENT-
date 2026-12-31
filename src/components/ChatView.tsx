@@ -17,6 +17,8 @@ import type { ChatMessage, FontScale } from '../types';
 import { formatFileSize } from '../services/fileUtils';
 import { BrandLogo } from './BrandLogo';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { useVoiceReader } from '../modules/voice/useVoiceReader';
+import { VoiceReadButton } from '../modules/voice/VoiceReadButton';
 
 interface ChatViewProps {
   messages: ChatMessage[];
@@ -47,6 +49,7 @@ export function ChatView({
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
   const [showScrollDown, setShowScrollDown] = useState(false);
   const shouldStickRef = useRef(true);
+  const voice = useVoiceReader();
 
   const toggleSources = (messageId: string) => {
     setExpandedSources((prev) => ({
@@ -258,6 +261,12 @@ export function ChatView({
                               )}
                             </button>
 
+                            <VoiceReadButton
+                              messageId={message.id}
+                              content={message.content}
+                              voice={voice}
+                            />
+
                             {citations.length > 0 && (
                               <button
                                 type="button"
@@ -278,6 +287,18 @@ export function ChatView({
                               </button>
                             )}
                           </div>
+
+                          {voice.activeMessageId === message.id && voice.hasFrenchVoice === false && (
+                            <p className="text-[11px] text-[#9FB3D1]">
+                              Aucune voix française détectée sur cet appareil : le navigateur utilisera sa voix par défaut.
+                            </p>
+                          )}
+
+                          {voice.error && voice.errorMessageId === message.id && (
+                            <p role="status" className="text-[11px] text-amber-200/90">
+                              {voice.error}
+                            </p>
+                          )}
 
                           {/* Expandable traceability details */}
                           {citations.length > 0 && isSourcesOpen && (
