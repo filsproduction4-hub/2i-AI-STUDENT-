@@ -1,11 +1,8 @@
-# Configuration de déploiement unifié Cloudflare Workers + Static Assets
+# Configuration unifiée Cloudflare Workers + Static Assets pour 2i AI Student
 # Déploiement :
 #   1. npm run build
 #   2. npx wrangler secret put GEMINI_API_KEY -c wrangler.worker.toml
 #   3. npx wrangler deploy -c wrangler.worker.toml
-#
-# Note : fichier séparé de wrangler.toml afin de ne pas entrer en conflit avec
-# Cloudflare Pages Functions (functions/api/[[path]].ts) si le projet est déployé sur Pages.
 
 name = "2i-ai-student"
 main = "workers/chat-worker.ts"
@@ -19,7 +16,7 @@ run_worker_first = ["/api/*"]
 
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-ALLOWED_ORIGIN = "https://2i-ai-student.pages.dev,https://*.2i-ai-student.pages.dev,https://*.pages.dev,https://*.workers.dev"
+ALLOWED_ORIGIN = "https://2i-ai-student.tanetyf.workers.dev,https://*.workers.dev,https://2i-ai-student.pages.dev,https://*.2i-ai-student.pages.dev,https://*.pages.dev"
 # Optionnel : proxy complet vers un serveur Node Express déployé ailleurs :
 # BACKEND_API_URL = "https://api.ton-domaine.com"
 

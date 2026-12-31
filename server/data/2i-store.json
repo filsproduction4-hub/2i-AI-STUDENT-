@@ -221,46 +221,16 @@
   ],
   "sessions": [
     {
-      "tokenHash": "4eb381f009f1b61427a4dd3e3ca604e69dcabad1d7d2f4361f4a60e10c5f2927",
+      "tokenHash": "a310dc2bd0036c972ff2a8b62677aee37cbcdffa2befa67e6f7973d03959d9e4",
       "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-27T16:58:14.121Z",
-      "expiresAt": "2026-12-28T16:58:14.121Z"
+      "createdAt": "2026-12-31T10:06:23.137Z",
+      "expiresAt": "2027-01-01T10:06:23.137Z"
     },
     {
-      "tokenHash": "317b6d661604997b009bd6ef0afeb83bea1fffd6ce3d7d5b5d8b6a1ba500c1eb",
+      "tokenHash": "aff4a01be26125f6b85c78472abbcdbbaf7566b242dda7e47a68aaad88fcc6be",
       "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-27T19:22:05.566Z",
-      "expiresAt": "2026-12-28T19:22:05.566Z"
-    },
-    {
-      "tokenHash": "1984cc17f9a73c9fc5e389aa10d5272c1912a0f759ea79429550c253cc563900",
-      "userId": "stu-1798449913257-6ae859",
-      "createdAt": "2026-12-28T09:25:13.258Z",
-      "expiresAt": "2026-12-29T09:25:13.258Z"
-    },
-    {
-      "tokenHash": "78547b4f1a129695f14d2621bda564e0a17e050c9addbb3eb5f3a39005eae6e3",
-      "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-28T10:04:40.064Z",
-      "expiresAt": "2026-12-29T10:04:40.064Z"
-    },
-    {
-      "tokenHash": "9101b9d762e1d3bf53d93ae8f461a1131e577403d48c80aeb0f34046d4e5661d",
-      "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-28T10:04:58.870Z",
-      "expiresAt": "2026-12-29T10:04:58.870Z"
-    },
-    {
-      "tokenHash": "ffdf131c160f30078d6867e710659671b5ad329f6d08aae144cf4b8c5e212fd7",
-      "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-28T10:20:51.876Z",
-      "expiresAt": "2026-12-29T10:20:51.876Z"
-    },
-    {
-      "tokenHash": "2c566237c8487f7fa4a6f3475851f3e511c6c5953babaf3329354eff3702d8d1",
-      "userId": "usr-1798390694120-c3f6bf",
-      "createdAt": "2026-12-28T10:21:36.662Z",
-      "expiresAt": "2026-12-29T10:21:36.662Z"
+      "createdAt": "2026-12-31T10:06:33.450Z",
+      "expiresAt": "2027-01-01T10:06:33.450Z"
     }
   ],
   "knowledgeItems": [
@@ -311,7 +281,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.343Z",
       "publishedAt": "2026-12-27T18:11:10.343Z",
-      "indexedAt": "2026-12-28T10:20:36.581Z"
+      "indexedAt": "2026-12-31T10:06:10.184Z"
     },
     {
       "id": "knw-1798395070334-0ec4da",
@@ -360,7 +330,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.336Z",
       "publishedAt": "2026-12-27T18:11:10.336Z",
-      "indexedAt": "2026-12-28T10:20:36.582Z"
+      "indexedAt": "2026-12-31T10:06:10.185Z"
     },
     {
       "id": "knw-1798395070327-98a428",
@@ -409,7 +379,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.330Z",
       "publishedAt": "2026-12-27T18:11:10.330Z",
-      "indexedAt": "2026-12-28T10:20:36.582Z"
+      "indexedAt": "2026-12-31T10:06:10.185Z"
     },
     {
       "id": "knw-1798395070318-41a75a",
@@ -458,7 +428,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.321Z",
       "publishedAt": "2026-12-27T18:11:10.321Z",
-      "indexedAt": "2026-12-28T10:20:36.582Z"
+      "indexedAt": "2026-12-31T10:06:10.185Z"
     },
     {
       "id": "knw-1798395070308-550b98",
@@ -507,7 +477,7 @@
       "moderatorName": "Fils Tanety",
       "validatedAt": "2026-12-27T18:11:10.312Z",
       "publishedAt": "2026-12-27T18:11:10.312Z",
-      "indexedAt": "2026-12-28T10:20:36.582Z"
+      "indexedAt": "2026-12-31T10:06:10.185Z"
     },
     {
       "id": "knw-1798395070296-dd7c0b",
@@ -634,7 +604,7 @@
       "moderatorId": "usr-1798390694120-c3f6bf",
       "publishedAt": "2026-12-27T17:04:10.180Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.582Z"
+      "indexedAt": "2026-12-31T10:06:10.185Z"
     },
     {
       "id": "knw-bnk-001",
@@ -739,7 +709,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.583Z"
+      "indexedAt": "2026-12-31T10:06:10.186Z"
     },
     {
       "id": "knw-bnk-003",
@@ -848,7 +818,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.583Z"
+      "indexedAt": "2026-12-31T10:06:10.186Z"
     },
     {
       "id": "knw-bnk-002",
@@ -948,7 +918,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.583Z"
+      "indexedAt": "2026-12-31T10:06:10.186Z"
     },
     {
       "id": "knw-fin-001",
@@ -1051,7 +1021,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.584Z"
+      "indexedAt": "2026-12-31T10:06:10.187Z"
     },
     {
       "id": "knw-fin-002",
@@ -1147,7 +1117,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.584Z"
+      "indexedAt": "2026-12-31T10:06:10.187Z"
     },
     {
       "id": "knw-fin-003",
@@ -1246,7 +1216,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.584Z"
+      "indexedAt": "2026-12-31T10:06:10.187Z"
     },
     {
       "id": "knw-fin-004",
@@ -1362,7 +1332,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:40:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.584Z"
+      "indexedAt": "2026-12-31T10:06:10.188Z"
     },
     {
       "id": "knw-ass-001",
@@ -1472,7 +1442,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.585Z"
+      "indexedAt": "2026-12-31T10:06:10.188Z"
     },
     {
       "id": "knw-ass-002",
@@ -1562,7 +1532,7 @@
       "lifecycleStatus": "published",
       "publishedAt": "2026-12-27T08:00:00Z",
       "indexingStatus": "indexed",
-      "indexedAt": "2026-12-28T10:20:36.585Z"
+      "indexedAt": "2026-12-31T10:06:10.188Z"
     },
     {
       "id": "knw-bnk-draft-001",
@@ -4501,6 +4471,28 @@
   ],
   "auditLogs": [
     {
+      "id": "log-1798711593452-f50a08",
+      "createdAt": "2026-12-31T10:06:33.453Z",
+      "actorId": "usr-1798390694120-c3f6bf",
+      "actorName": "Fils Tanety",
+      "actorRole": "admin_principal",
+      "action": "login_google",
+      "targetType": "auth",
+      "targetId": "usr-1798390694120-c3f6bf",
+      "targetLabel": "tanetyf@gmail.com"
+    },
+    {
+      "id": "log-1798711583140-d784cc",
+      "createdAt": "2026-12-31T10:06:23.140Z",
+      "actorId": "usr-1798390694120-c3f6bf",
+      "actorName": "Fils Tanety",
+      "actorRole": "admin_principal",
+      "action": "login_google",
+      "targetType": "auth",
+      "targetId": "usr-1798390694120-c3f6bf",
+      "targetLabel": "tanetyf@gmail.com"
+    },
+    {
       "id": "log-1798453296664-22f89e",
       "createdAt": "2026-12-28T10:21:36.664Z",
       "actorId": "usr-1798390694120-c3f6bf",
@@ -4867,10 +4859,286 @@
   "savedConversations": {
     "usr-1798390694120-c3f6bf": [
       {
+        "id": "conv-1798453141164-b5phau",
+        "title": "C'est quoi la capacité d'autofinancement ?",
+        "createdAt": 1798453143514,
+        "updatedAt": 1798711586327,
+        "messages": [
+          {
+            "id": "msg-1798453141164-79pp3i",
+            "role": "user",
+            "content": "C'est quoi la capacité d'autofinancement ?",
+            "createdAt": 1798453141163,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798453141164-sdvd65",
+            "role": "assistant",
+            "content": "",
+            "createdAt": 1798453141164,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798711529222-0y78gk",
+        "title": "C'est quoi la banque",
+        "createdAt": 1798711532482,
+        "updatedAt": 1798711585749,
+        "messages": [
+          {
+            "id": "msg-1798711529222-lto4ki",
+            "role": "user",
+            "content": "C'est quoi la banque",
+            "createdAt": 1798711529222,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798711529222-b3b1w6",
+            "role": "assistant",
+            "content": "",
+            "createdAt": 1798711529223,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798710622161-zadjjt",
+        "title": "C'est quoi la capacité d'autofinancement",
+        "createdAt": 1798710625528,
+        "updatedAt": 1798711521480,
+        "messages": [
+          {
+            "id": "msg-1798710622161-1dx3lx",
+            "role": "user",
+            "content": "C'est quoi la capacité d'autofinancement",
+            "createdAt": 1798710622160,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798710622161-3hpr7p",
+            "role": "assistant",
+            "content": "",
+            "createdAt": 1798710622161,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798394512540-lmnang",
+        "title": "En assurance vol, c'est quoi le vol ?",
+        "createdAt": 1798450370888,
+        "updatedAt": 1798711520977,
+        "messages": [
+          {
+            "id": "msg-1798394512540-40xmmu",
+            "role": "user",
+            "content": "En assurance vol, c'est quoi le vol ?",
+            "createdAt": 1798394512540,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798394512540-tj5gt2",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798394512541,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798395045887-sgsofm",
+        "title": "Parle moi de Naomie MILANDOU",
+        "createdAt": 1798450370846,
+        "updatedAt": 1798711520381,
+        "messages": [
+          {
+            "id": "msg-1798395045887-ofniym",
+            "role": "user",
+            "content": "Parle moi de Naomie MILANDOU",
+            "createdAt": 1798395045887,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798395045887-qnf8i6",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798395045888,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798398931196-9noprh",
+        "title": "C'est quoi l'assurance vol?",
+        "createdAt": 1798450370802,
+        "updatedAt": 1798711519865,
+        "messages": [
+          {
+            "id": "msg-1798398931192-a253qg",
+            "role": "user",
+            "content": "C'est quoi l'assurance vol?",
+            "createdAt": 1798398931191,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798398931196-lq8evx",
+            "role": "assistant",
+            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique pour la Banque, la Finance et l'Assurance.\n\nVoici la définition et les éléments clés de l'**assurance vol**, d'après tes données de référence :\n\n### Définition\nL’assurance contre le vol a pour objet d’**indemniser l’assuré victime d’un vol**. \nEn droit, le vol est défini comme étant la **soustraction frauduleuse d’un bien d’autrui**.\n\n### Ce qu'il faut retenir sur son champ d'application :\n* **Ce qui est couvert :** Les cas de vol (soustraction frauduleuse).\n* **Ce qui est exclu :** L'escroquerie et l'abus de confiance. En effet, ces infractions supposent une remise volontaire d’un objet par l’assuré au voleur, et ne sont par conséquent pas considérées comme des cas de vol (elles ne sont donc pas couvertes).\n\n### Gestion et équilibre technique\nL'équilibre des résultats de cette assurance repose essentiellement sur deux piliers :\n1. **La prévention** \n2. **Une sélection rigoureuse des risques**\n\nN'hésite pas si tu as d'autres questions sur les assurances de risques divers !\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798398931192,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798400669201-3wp9gx",
+        "title": "C'est quoi le pilotage sociale ?",
+        "createdAt": 1798450370719,
+        "updatedAt": 1798711519341,
+        "messages": [
+          {
+            "id": "msg-1798400669201-f8i7ug",
+            "role": "user",
+            "content": "C'est quoi le pilotage sociale ?",
+            "createdAt": 1798400669200,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400669201-4uraif",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798400669201,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400904055-zia8xs",
+            "role": "user",
+            "content": "C'est quoi un objectif Smart ?",
+            "createdAt": 1798400904055,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798400904066-839qft",
+            "role": "assistant",
+            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je suis là pour t'aider. Voici la définition d'un objectif SMART d'après tes fiches de cours :\n\n### Qu'est-ce qu'un objectif SMART ?\nIl s'agit d'une **méthode de formulation des objectifs** qui garantit qu'ils sont :\n* **S**pécifiques\n* **M**esurables\n* **A**tteignables\n* **R**éalistes\n* **T**emps (définis dans le temps)\n\n### Pourquoi utiliser cette méthode ?\nUn objectif flou (par exemple : *\"améliorer la qualité de service\"*) n'est pas pilotable. Grâce à la méthode SMART, il est transformé en un indicateur précis, assorti d'une échéance et d'une cible chiffrée.\n\n### Exemple pratique :\n* **Objectif transformé pour être pilotable :** Ramener le délai moyen de traitement des réclamations de 12 à 5 jours ouvrés d'ici le 30 juin N+1.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798400904056,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798399569742-3lx8jo",
+        "title": "Donne moi la répartition des groupes L2 BFA",
+        "createdAt": 1798450370747,
+        "updatedAt": 1798711518780,
+        "messages": [
+          {
+            "id": "msg-1798399569741-635oyf",
+            "role": "user",
+            "content": "Donne moi la répartition des groupes L2 BFA",
+            "createdAt": 1798399569741,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399569742-ar22rd",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798399569742,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399610684-p2nvu6",
+            "role": "user",
+            "content": "C'est quoi le pilotage sociale ?",
+            "createdAt": 1798399610684,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798399610684-x9lmza",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798399610685,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798393883701-ocetf2",
+        "title": "C'est quoi l'assurance des risques divers ?",
+        "createdAt": 1798450370919,
+        "updatedAt": 1798711518282,
+        "messages": [
+          {
+            "id": "msg-1798393883686-ffcpty",
+            "role": "user",
+            "content": "C'est quoi l'assurance des risques divers ?",
+            "createdAt": 1798393883685,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393883692-tlt2zv",
+            "role": "assistant",
+            "content": "*(Note : Les informations ci-dessous proviennent du jeu de test fictif).*\n\nBonjour ! En tant qu'assistant 2i AI Student, je consulte nos données de référence pédagogiques pour t'aider au mieux. \n\nCependant, les données actuellement disponibles dans notre base se concentrent exclusivement sur **les fondements de la tarification en assurance** (notamment la distinction entre prime pure, prime commerciale et prime totale). \n\nLa référence fournie ne contient pas de définition ou d'explication spécifique concernant \"l'assurance des risques divers\". Pour respecter strictement les consignes de fiabilité, je ne peux pas inventer ou extrapoler une définition qui ne figure pas dans les documents de référence. \n\nN'hésite pas à me poser une question en lien avec la tarification, le calcul de la prime pure ou de la prime commerciale !",
+            "createdAt": 1798393883686,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393932940-88y7ti",
+            "role": "user",
+            "content": "C'est quoi le vol?",
+            "createdAt": 1798393932939,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393932940-e9336z",
+            "role": "assistant",
+            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
+            "createdAt": 1798393932940,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393958702-36ikx6",
+            "role": "user",
+            "content": "En assurance vol, c'est quoi le vol ?",
+            "createdAt": 1798393958702,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798393958703-pchwco",
+            "role": "assistant",
+            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
+            "createdAt": 1798393958703,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
+        "id": "conv-1798392107746-6rpcf5",
+        "title": "C'est qui Naomie Milandou ?",
+        "createdAt": 1798450370938,
+        "updatedAt": 1798711517649,
+        "messages": [
+          {
+            "id": "msg-1798392107739-du5tga",
+            "role": "user",
+            "content": "C'est qui Naomie Milandou ?",
+            "createdAt": 1798392107738,
+            "detectedDomain": null
+          },
+          {
+            "id": "msg-1798392107744-ylqsgh",
+            "role": "assistant",
+            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je réponds à ta question en m'appuyant exclusivement sur les données de référence fournies :\n\n**Naomie Milandou** est la déléguée des BFA L2 2I. \n\nD'après les informations disponibles, c'est une personne « pas comme les autres, spéciale, un peu masculine ». Elle s'occupe des tâches que les enseignants lui donnent et les accomplit d'une façon magnifique.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
+            "createdAt": 1798392107739,
+            "detectedDomain": null
+          }
+        ]
+      },
+      {
         "id": "conv-1798452310982-ct3cxs",
         "title": "C'est quoi la capacité d'autofinancement ?",
         "createdAt": 1798452316838,
-        "updatedAt": 1798453259202,
+        "updatedAt": 1798711517454,
         "messages": [
           {
             "id": "msg-1798452310982-1ye7sc",
@@ -4892,7 +5160,7 @@
         "id": "conv-1798391004163-6omrux",
         "title": "C'est quoi la banque ?",
         "createdAt": 1798450371029,
-        "updatedAt": 1798453258705,
+        "updatedAt": 1798710608347,
         "messages": [
           {
             "id": "msg-1798391004163-fphiu1",
@@ -4948,238 +5216,6 @@
             "role": "assistant",
             "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
             "createdAt": 1798391078282,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798392107746-6rpcf5",
-        "title": "C'est qui Naomie Milandou ?",
-        "createdAt": 1798450370938,
-        "updatedAt": 1798453258206,
-        "messages": [
-          {
-            "id": "msg-1798392107739-du5tga",
-            "role": "user",
-            "content": "C'est qui Naomie Milandou ?",
-            "createdAt": 1798392107738,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798392107744-ylqsgh",
-            "role": "assistant",
-            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je réponds à ta question en m'appuyant exclusivement sur les données de référence fournies :\n\n**Naomie Milandou** est la déléguée des BFA L2 2I. \n\nD'après les informations disponibles, c'est une personne « pas comme les autres, spéciale, un peu masculine ». Elle s'occupe des tâches que les enseignants lui donnent et les accomplit d'une façon magnifique.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798392107739,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798393883701-ocetf2",
-        "title": "C'est quoi l'assurance des risques divers ?",
-        "createdAt": 1798450370919,
-        "updatedAt": 1798453257685,
-        "messages": [
-          {
-            "id": "msg-1798393883686-ffcpty",
-            "role": "user",
-            "content": "C'est quoi l'assurance des risques divers ?",
-            "createdAt": 1798393883685,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393883692-tlt2zv",
-            "role": "assistant",
-            "content": "*(Note : Les informations ci-dessous proviennent du jeu de test fictif).*\n\nBonjour ! En tant qu'assistant 2i AI Student, je consulte nos données de référence pédagogiques pour t'aider au mieux. \n\nCependant, les données actuellement disponibles dans notre base se concentrent exclusivement sur **les fondements de la tarification en assurance** (notamment la distinction entre prime pure, prime commerciale et prime totale). \n\nLa référence fournie ne contient pas de définition ou d'explication spécifique concernant \"l'assurance des risques divers\". Pour respecter strictement les consignes de fiabilité, je ne peux pas inventer ou extrapoler une définition qui ne figure pas dans les documents de référence. \n\nN'hésite pas à me poser une question en lien avec la tarification, le calcul de la prime pure ou de la prime commerciale !",
-            "createdAt": 1798393883686,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393932940-88y7ti",
-            "role": "user",
-            "content": "C'est quoi le vol?",
-            "createdAt": 1798393932939,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393932940-e9336z",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798393932940,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393958702-36ikx6",
-            "role": "user",
-            "content": "En assurance vol, c'est quoi le vol ?",
-            "createdAt": 1798393958702,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798393958703-pchwco",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798393958703,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798399569742-3lx8jo",
-        "title": "Donne moi la répartition des groupes L2 BFA",
-        "createdAt": 1798450370747,
-        "updatedAt": 1798453257202,
-        "messages": [
-          {
-            "id": "msg-1798399569741-635oyf",
-            "role": "user",
-            "content": "Donne moi la répartition des groupes L2 BFA",
-            "createdAt": 1798399569741,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399569742-ar22rd",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798399569742,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399610684-p2nvu6",
-            "role": "user",
-            "content": "C'est quoi le pilotage sociale ?",
-            "createdAt": 1798399610684,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798399610684-x9lmza",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798399610685,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798400669201-3wp9gx",
-        "title": "C'est quoi le pilotage sociale ?",
-        "createdAt": 1798450370719,
-        "updatedAt": 1798453256657,
-        "messages": [
-          {
-            "id": "msg-1798400669201-f8i7ug",
-            "role": "user",
-            "content": "C'est quoi le pilotage sociale ?",
-            "createdAt": 1798400669200,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400669201-4uraif",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798400669201,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400904055-zia8xs",
-            "role": "user",
-            "content": "C'est quoi un objectif Smart ?",
-            "createdAt": 1798400904055,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798400904066-839qft",
-            "role": "assistant",
-            "content": "Bonjour ! En tant qu'assistant pédagogique 2i AI Student, je suis là pour t'aider. Voici la définition d'un objectif SMART d'après tes fiches de cours :\n\n### Qu'est-ce qu'un objectif SMART ?\nIl s'agit d'une **méthode de formulation des objectifs** qui garantit qu'ils sont :\n* **S**pécifiques\n* **M**esurables\n* **A**tteignables\n* **R**éalistes\n* **T**emps (définis dans le temps)\n\n### Pourquoi utiliser cette méthode ?\nUn objectif flou (par exemple : *\"améliorer la qualité de service\"*) n'est pas pilotable. Grâce à la méthode SMART, il est transformé en un indicateur précis, assorti d'une échéance et d'une cible chiffrée.\n\n### Exemple pratique :\n* **Objectif transformé pour être pilotable :** Ramener le délai moyen de traitement des réclamations de 12 à 5 jours ouvrés d'ici le 30 juin N+1.\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798400904056,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798398931196-9noprh",
-        "title": "C'est quoi l'assurance vol?",
-        "createdAt": 1798450370802,
-        "updatedAt": 1798453256192,
-        "messages": [
-          {
-            "id": "msg-1798398931192-a253qg",
-            "role": "user",
-            "content": "C'est quoi l'assurance vol?",
-            "createdAt": 1798398931191,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798398931196-lq8evx",
-            "role": "assistant",
-            "content": "Bonjour ! Je suis **2i AI Student**, ton assistant pédagogique pour la Banque, la Finance et l'Assurance.\n\nVoici la définition et les éléments clés de l'**assurance vol**, d'après tes données de référence :\n\n### Définition\nL’assurance contre le vol a pour objet d’**indemniser l’assuré victime d’un vol**. \nEn droit, le vol est défini comme étant la **soustraction frauduleuse d’un bien d’autrui**.\n\n### Ce qu'il faut retenir sur son champ d'application :\n* **Ce qui est couvert :** Les cas de vol (soustraction frauduleuse).\n* **Ce qui est exclu :** L'escroquerie et l'abus de confiance. En effet, ces infractions supposent une remise volontaire d’un objet par l’assuré au voleur, et ne sont par conséquent pas considérées comme des cas de vol (elles ne sont donc pas couvertes).\n\n### Gestion et équilibre technique\nL'équilibre des résultats de cette assurance repose essentiellement sur deux piliers :\n1. **La prévention** \n2. **Une sélection rigoureuse des risques**\n\nN'hésite pas si tu as d'autres questions sur les assurances de risques divers !\n\n---\nSource : mod/Fils Tanety/27-12-2026",
-            "createdAt": 1798398931192,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798395045887-sgsofm",
-        "title": "Parle moi de Naomie MILANDOU",
-        "createdAt": 1798450370846,
-        "updatedAt": 1798453255648,
-        "messages": [
-          {
-            "id": "msg-1798395045887-ofniym",
-            "role": "user",
-            "content": "Parle moi de Naomie MILANDOU",
-            "createdAt": 1798395045887,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798395045887-qnf8i6",
-            "role": "assistant",
-            "content": "Ta question est un peu trop générale pour que je la classe avec certitude. Peux-tu préciser le domaine concerné (**Banque**, **Finance** ou **Assurance**) ainsi que la notion exacte que tu souhaites étudier ?",
-            "createdAt": 1798395045888,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798394512540-lmnang",
-        "title": "En assurance vol, c'est quoi le vol ?",
-        "createdAt": 1798450370888,
-        "updatedAt": 1798453254965,
-        "messages": [
-          {
-            "id": "msg-1798394512540-40xmmu",
-            "role": "user",
-            "content": "En assurance vol, c'est quoi le vol ?",
-            "createdAt": 1798394512540,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798394512540-tj5gt2",
-            "role": "assistant",
-            "content": "Je n'ai pas encore appris cette notion. Mes enseignants pourront me transmettre les connaissances nécessaires.",
-            "createdAt": 1798394512541,
-            "detectedDomain": null
-          }
-        ]
-      },
-      {
-        "id": "conv-1798453141164-b5phau",
-        "title": "C'est quoi la capacité d'autofinancement ?",
-        "createdAt": 1798453143514,
-        "updatedAt": 1798453254722,
-        "messages": [
-          {
-            "id": "msg-1798453141164-79pp3i",
-            "role": "user",
-            "content": "C'est quoi la capacité d'autofinancement ?",
-            "createdAt": 1798453141163,
-            "detectedDomain": null
-          },
-          {
-            "id": "msg-1798453141164-sdvd65",
-            "role": "assistant",
-            "content": "",
-            "createdAt": 1798453141164,
             "detectedDomain": null
           }
         ]

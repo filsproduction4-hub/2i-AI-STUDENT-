@@ -1,0 +1,32 @@
+# Configuration unifiée Cloudflare Workers + Static Assets pour 2i AI Student
+# Déploiement :
+#   1. npm run build
+#   2. npx wrangler secret put GEMINI_API_KEY
+#   3. npx wrangler deploy
+
+name = "2i-ai-student"
+main = "workers/chat-worker.ts"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+ALLOWED_ORIGIN = "https://2i-ai-student.tanetyf.workers.dev,https://*.workers.dev,https://2i-ai-student.pages.dev,https://*.2i-ai-student.pages.dev,https://*.pages.dev"
+# Optionnel : proxy complet vers un serveur Node Express déployé ailleurs :
+# BACKEND_API_URL = "https://api.ton-domaine.com"
+
+# Stockage persistant recommandé pour le quota invité (20 questions / jour) sur Cloudflare Workers :
+# [[kv_namespaces]]
+# binding = "QUOTA_KV"
+# id = "<A_RENSEIGNER>"
+
+# Stockage structuré : Cloudflare D1 (voir server/knowledge/d1Schema.sql)
+# [[d1_databases]]
+# binding = "DB_2I_KNOWLEDGE"
+# database_name = "2i-knowledge-db"
+# database_id = "<A_RENSEIGNER>"
